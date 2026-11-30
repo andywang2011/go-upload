@@ -3,8 +3,8 @@ package upload
 import "testing"
 
 func TestPutAndGetOptions(t *testing.T) {
-	po := applyPutOptions([]PutOption{WithContentType("a"), WithContentLength(1), WithMultipart()})
-	if po.contentType != "a" || po.contentLength != 1 || !po.useMultipart {
+	po := applyPutOptions([]PutOption{WithContentType("a"), WithContentLength(1), WithMultipart(), WithMaxPutBytes(9)})
+	if po.contentType != "a" || po.contentLength != 1 || !po.useMultipart || po.maxPutBytes != 9 {
 		t.Fatal(po)
 	}
 	go2 := applyGetOptions([]GetOption{GetWithMultipart()})

@@ -9,6 +9,21 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-30
+
+
+### Added
+
+- `RejectPathTraversal(key)` rejects empty keys, `..` segments, and backslashes; wired into
+  Upload/UploadLarge/Download/DownloadLarge/Delete.
+- `WithMaxPutBytes(n)` Put option rejects known Content-Length above the limit.
+
+### Changed
+
+- Full driver split into nested modules (oss/cos/s3/azure) is deferred; planned for a later
+  release so provider SDKs can be optional dependencies.
+
+
 ## [0.2.0] - 2026-11-07
 
 ### Breaking

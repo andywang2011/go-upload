@@ -7,6 +7,7 @@ type putOptions struct {
 	contentType   string
 	contentLength int64
 	useMultipart  bool
+	maxPutBytes   int64
 }
 
 func applyPutOptions(opts []PutOption) putOptions {
@@ -32,6 +33,13 @@ func WithContentLength(n int64) PutOption {
 // WithMultipart forces multipart upload regardless of threshold.
 func WithMultipart() PutOption {
 	return func(o *putOptions) { o.useMultipart = true }
+}
+
+// WithMaxPutBytes rejects uploads whose known Content-Length exceeds n.
+// When Content-Length is unset, the limit is not enforced by size alone;
+// callers should set WithContentLength for reliable enforcement.
+func WithMaxPutBytes(n int64) PutOption {
+	return func(o *putOptions) { o.maxPutBytes = n }
 }
 
 // GetOption configures downloads.

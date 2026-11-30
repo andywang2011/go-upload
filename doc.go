@@ -5,6 +5,8 @@
 //   - Storage interface covers upload, download, list, delete, and multipart transfers.
 //   - One Storage per process; reuse it across goroutines.
 //   - Call Close on shutdown.
+//   - Object keys are checked with RejectPathTraversal; Put may use WithMaxPutBytes.
 //
 // Supported providers: Aliyun OSS, Tencent COS, WeChat (COS config), AWS S3, Azure Blob.
+// Nested per-provider modules are planned; drivers remain in this module for now.
 package upload
