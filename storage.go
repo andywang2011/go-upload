@@ -2,6 +2,7 @@ package upload
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 )
@@ -47,10 +48,14 @@ func (s *storage) Upload(ctx context.Context, key string, r io.Reader, opts ...P
 	if err := checkMaxPutBytes(o); err != nil {
 		return err
 	}
+	lr := newLimitedReader(r, o.maxPutBytes)
+	var err error
 	if o.useMultipart || (size > 0 && size >= s.cfg.Multipart.Threshold) {
-		return uploadInParts(ctx, s.backend, key, r, size, s.cfg.Multipart)
+		err = uploadInParts(ctx, s.backend, key, lr, size, s.cfg.Multipart)
+	} else {
+		err = s.backend.Put(ctx, key, lr, size, o.contentType)
 	}
-	return s.backend.Put(ctx, key, r, size, o.contentType)
+	return lr.result(err)
 }
 
 func (s *storage) UploadLarge(ctx context.Context, key string, r io.Reader, size int64, opts ...PutOption) error {
@@ -70,7 +75,8 @@ func (s *storage) UploadLarge(ctx context.Context, key string, r io.Reader, size
 			return err
 		}
 	}
-	return uploadInParts(ctx, s.backend, key, r, size, s.cfg.Multipart)
+	lr := newLimitedReader(r, o.maxPutBytes)
+	return lr.result(uploadInParts(ctx, s.backend, key, lr, size, s.cfg.Multipart))
 }
 
 func (s *storage) Download(ctx context.Context, key string, w io.Writer, opts ...GetOption) error {
@@ -133,6 +139,52 @@ func checkMaxPutBytes(o putOptions) error {
 		return fmt.Errorf("%w: content-length %d exceeds max %d", ErrObjectTooLarge, o.contentLength, o.maxPutBytes)
 	}
 	return nil
+}
+
+// limitedReader enforces WithMaxPutBytes on the bytes actually read, so the limit also holds when
+// Content-Length is unknown, zero or wrong. A nil limit (max <= 0) passes the reader through.
+type limitedReader struct {
+	r        io.Reader
+	max      int64
+	read     int64
+	exceeded bool
+}
+
+func newLimitedReader(r io.Reader, max int64) *limitedReader {
+	return &limitedReader{r: r, max: max}
+}
+
+func (l *limitedReader) Read(p []byte) (int, error) {
+	if l.max <= 0 {
+		return l.r.Read(p)
+	}
+	if l.exceeded {
+		return 0, l.tooLarge()
+	}
+	// Allow one byte beyond max so that "exactly max" is accepted and "max+1" is detected.
+	if remaining := l.max + 1 - l.read; int64(len(p)) > remaining {
+		p = p[:remaining]
+	}
+	n, err := l.r.Read(p)
+	l.read += int64(n)
+	if l.read > l.max {
+		l.exceeded = true
+		return n - int(l.read-l.max), l.tooLarge()
+	}
+	return n, err
+}
+
+func (l *limitedReader) tooLarge() error {
+	return fmt.Errorf("%w: body exceeds max %d bytes", ErrObjectTooLarge, l.max)
+}
+
+// result maps whatever error the backend returned to ErrObjectTooLarge when the limit tripped,
+// even if the SDK wrapped or replaced the reader error.
+func (l *limitedReader) result(err error) error {
+	if l.exceeded && !errors.Is(err, ErrObjectTooLarge) {
+		return l.tooLarge()
+	}
+	return err
 }
 
 func (s *storage) PublicURL(key string) string {

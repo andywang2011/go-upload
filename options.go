@@ -35,9 +35,9 @@ func WithMultipart() PutOption {
 	return func(o *putOptions) { o.useMultipart = true }
 }
 
-// WithMaxPutBytes rejects uploads whose known Content-Length exceeds n.
-// When Content-Length is unset, the limit is not enforced by size alone;
-// callers should set WithContentLength for reliable enforcement.
+// WithMaxPutBytes caps an upload at n bytes. A known Content-Length above n is rejected up front;
+// independently, the body is counted while it is read, so the limit also holds when the length is
+// unset, zero or wrong. Both cases return ErrObjectTooLarge.
 func WithMaxPutBytes(n int64) PutOption {
 	return func(o *putOptions) { o.maxPutBytes = n }
 }

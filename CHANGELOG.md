@@ -15,6 +15,9 @@
   override parameters; `Config.Validate` rejects `SessionName` containing `&`, `=`, whitespace or control
   characters (**behavior change**). Transport errors no longer carry the signed STS URL (AccessKeyId, Signature);
   only the host and cause remain. The STS response body is capped at 1 MiB.
+- `WithMaxPutBytes` (S-053) now counts the bytes actually read, so the limit holds when Content-Length is
+  unset, zero or wrong (`Upload` and `UploadLarge`); exceeding it returns `ErrObjectTooLarge`. A known
+  Content-Length above the limit is still rejected up front.
 
 ## [0.2.2] - 2026-11-30
 
