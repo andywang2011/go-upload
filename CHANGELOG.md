@@ -9,6 +9,13 @@
 
 ## [Unreleased]
 
+### Security
+
+- osscred (S-052): STS query parameters are built with `url.Values`, so `SessionName` can no longer inject or
+  override parameters; `Config.Validate` rejects `SessionName` containing `&`, `=`, whitespace or control
+  characters (**behavior change**). Transport errors no longer carry the signed STS URL (AccessKeyId, Signature);
+  only the host and cause remain. The STS response body is capped at 1 MiB.
+
 ## [0.2.2] - 2026-11-30
 
 

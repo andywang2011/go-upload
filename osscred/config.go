@@ -2,6 +2,8 @@ package osscred
 
 import (
 	"errors"
+	"strings"
+	"unicode"
 )
 
 const defaultSessionName = "upload"
@@ -26,6 +28,11 @@ func (c *Config) Validate() error {
 	}
 	if c.SessionName == "" {
 		c.SessionName = defaultSessionName
+	}
+	if strings.ContainsFunc(c.SessionName, func(r rune) bool {
+		return r == '&' || r == '=' || unicode.IsSpace(r) || unicode.IsControl(r)
+	}) {
+		return errors.New("osscred: session_name must not contain '&', '=', whitespace or control characters")
 	}
 	return nil
 }
