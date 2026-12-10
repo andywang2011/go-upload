@@ -157,51 +157,16 @@ func (b *azureBackend) UploadMultipart(ctx context.Context, key string, r io.Rea
 }
 
 var azureUploadMultipart = func(b *azureBackend, ctx context.Context, key string, r io.Reader, size int64, mp MultipartConfig) error {
-	partSize := mp.PartSize
-	if partSize <= 0 {
-		partSize = defaultPartSize
-	}
 	bc := b.blobClient(key)
-	blockIDs := make([]string, 0)
-	remaining := size
-	partIdx := 0
-	for {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		n := partSize
-		if size > 0 && remaining < n {
-			n = remaining
-		}
-		buf := make([]byte, n)
-		got, readErr := io.ReadFull(r, buf)
-		if got == 0 && readErr == io.EOF {
-			break
-		}
-		if got < len(buf) {
-			buf = buf[:got]
-		}
-		blockID := base64.StdEncoding.EncodeToString([]byte(fmt.Sprintf("%05d", partIdx)))
-		_, err := bc.StageBlock(ctx, blockID, streaming.NopCloser(bytes.NewReader(buf)), nil)
-		if err != nil {
-			return err
-		}
-		blockIDs = append(blockIDs, blockID)
-		partIdx++
-		if size > 0 {
-			remaining -= int64(got)
-			if remaining <= 0 {
-				break
-			}
-		}
-		if readErr == io.EOF || readErr == io.ErrUnexpectedEOF {
-			break
-		}
-		if readErr != nil {
-			return readErr
-		}
+	blockIDs, err := uploadParts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (string, error) {
+		blockID := base64.StdEncoding.EncodeToString([]byte(fmt.Sprintf("%05d", partNum-1)))
+		_, err := bc.StageBlock(ctx, blockID, streaming.NopCloser(bytes.NewReader(data)), nil)
+		return blockID, err
+	})
+	if err != nil {
+		return err
 	}
-	_, err := bc.CommitBlockList(ctx, blockIDs, nil)
+	_, err = bc.CommitBlockList(ctx, blockIDs, nil)
 	return err
 }
 

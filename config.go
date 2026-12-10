@@ -24,7 +24,8 @@ const (
 type MultipartConfig struct {
 	// PartSize is the upload part size in bytes.
 	PartSize int64
-	// Concurrency is the number of parallel part uploads.
+	// Concurrency is the number of parallel part uploads (default 4; 1 uploads one
+	// part at a time). Up to Concurrency * PartSize bytes are buffered.
 	Concurrency int
 	// Threshold is the file size above which multipart upload is used.
 	Threshold int64

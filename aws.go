@@ -173,13 +173,6 @@ func (b *awsBackend) UploadMultipart(ctx context.Context, key string, r io.Reade
 		return err
 	}
 	uploadID := create.UploadId
-	partSize := mp.PartSize
-	if partSize <= 0 {
-		partSize = defaultPartSize
-	}
-	var completed []types.CompletedPart
-	partNum := int32(1)
-	remaining := size
 	abort := func(cause error) error {
 		actx, cancel := abortContext(ctx)
 		defer cancel()
@@ -190,53 +183,25 @@ func (b *awsBackend) UploadMultipart(ctx context.Context, key string, r io.Reade
 		})
 		return joinAbortErr(cause, abortErr)
 	}
-	for {
-		if ctx.Err() != nil {
-			return abort(ctx.Err())
-		}
-		n := partSize
-		if size > 0 && remaining < n {
-			n = remaining
-		}
-		buf := make([]byte, n)
-		got, readErr := io.ReadFull(r, buf)
-		if got == 0 && readErr == io.EOF {
-			break
-		}
-		if got < len(buf) {
-			buf = buf[:got]
-		}
+	completed, err := uploadParts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (types.CompletedPart, error) {
 		up, err := b.client.UploadPart(ctx, &s3.UploadPartInput{
 			Bucket:     aws.String(b.cfg.Bucket),
 			Key:        aws.String(key),
 			UploadId:   uploadID,
-			PartNumber: aws.Int32(partNum),
-			Body:       bytes.NewReader(buf),
+			PartNumber: aws.Int32(int32(partNum)),
+			Body:       bytes.NewReader(data),
 		})
 		if err != nil {
-			return abort(err)
+			return types.CompletedPart{}, err
 		}
 		etag := ""
 		if up.ETag != nil {
 			etag = *up.ETag
 		}
-		completed = append(completed, types.CompletedPart{
-			PartNumber: aws.Int32(partNum),
-			ETag:       aws.String(etag),
-		})
-		partNum++
-		if size > 0 {
-			remaining -= int64(got)
-			if remaining <= 0 {
-				break
-			}
-		}
-		if readErr == io.EOF || readErr == io.ErrUnexpectedEOF {
-			break
-		}
-		if readErr != nil {
-			return abort(readErr)
-		}
+		return types.CompletedPart{PartNumber: aws.Int32(int32(partNum)), ETag: aws.String(etag)}, nil
+	})
+	if err != nil {
+		return abort(err)
 	}
 	_, err = b.client.CompleteMultipartUpload(ctx, &s3.CompleteMultipartUploadInput{
 		Bucket:          aws.String(b.cfg.Bucket),

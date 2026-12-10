@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `MultipartConfig.Concurrency` now takes effect for S3, OSS, COS and Azure uploads (S-123); it was ignored and parts went one at a time. With the default of 4, up to 4 x `PartSize` (32 MiB) is buffered per upload. Set it to 1 for the previous behaviour. Ranged downloads are still sequential.
+
 ### Security
 
 - coscred / osscred (S-051): `GetCredential` and `GetPostPolicy` reject `*`, `?`, `..` and control

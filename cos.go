@@ -181,51 +181,19 @@ func (b *cosBackend) UploadMultipart(ctx context.Context, key string, r io.Reade
 		return err
 	}
 	uploadID := v.UploadID
-	partSize := mp.PartSize
-	if partSize <= 0 {
-		partSize = defaultPartSize
-	}
-	partNum := 1
-	remaining := size
-	var completeParts []cos.Object
-	for {
-		if ctx.Err() != nil {
-			return joinAbortErr(ctx.Err(), b.abortUpload(ctx, key, uploadID))
-		}
-		n := partSize
-		if size > 0 && remaining < n {
-			n = remaining
-		}
-		buf := make([]byte, n)
-		got, readErr := io.ReadFull(r, buf)
-		if got == 0 && readErr == io.EOF {
-			break
-		}
-		if got < len(buf) {
-			buf = buf[:got]
-		}
-		resp, err := b.client.ObjectUploadPart(ctx, key, uploadID, partNum, bytes.NewReader(buf), nil)
+	completeParts, err := uploadParts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (cos.Object, error) {
+		resp, err := b.client.ObjectUploadPart(ctx, key, uploadID, partNum, bytes.NewReader(data), nil)
 		if err != nil {
-			return joinAbortErr(err, b.abortUpload(ctx, key, uploadID))
+			return cos.Object{}, err
 		}
 		etag := ""
 		if resp != nil && resp.Header != nil {
 			etag = resp.Header.Get("ETag")
 		}
-		completeParts = append(completeParts, cos.Object{PartNumber: partNum, ETag: etag})
-		partNum++
-		if size > 0 {
-			remaining -= int64(got)
-			if remaining <= 0 {
-				break
-			}
-		}
-		if readErr == io.EOF || readErr == io.ErrUnexpectedEOF {
-			break
-		}
-		if readErr != nil {
-			return joinAbortErr(readErr, b.abortUpload(ctx, key, uploadID))
-		}
+		return cos.Object{PartNumber: partNum, ETag: etag}, nil
+	})
+	if err != nil {
+		return joinAbortErr(err, b.abortUpload(ctx, key, uploadID))
 	}
 	_, _, err = b.client.ObjectCompleteMultipartUpload(ctx, key, uploadID, &cos.CompleteMultipartUploadOptions{
 		Parts: completeParts,

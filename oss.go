@@ -116,47 +116,11 @@ func (b *ossBackend) UploadMultipart(ctx context.Context, key string, r io.Reade
 	if err != nil {
 		return err
 	}
-	partSize := mp.PartSize
-	if partSize <= 0 {
-		partSize = defaultPartSize
-	}
-	var parts []oss.UploadPart
-	partNum := 1
-	remaining := size
-	for {
-		if ctx.Err() != nil {
-			return joinAbortErr(ctx.Err(), b.bucket.AbortMultipartUpload(imur))
-		}
-		n := partSize
-		if size > 0 && remaining < n {
-			n = remaining
-		}
-		buf := make([]byte, n)
-		got, readErr := io.ReadFull(r, buf)
-		if got == 0 && readErr == io.EOF {
-			break
-		}
-		if got < len(buf) {
-			buf = buf[:got]
-		}
-		up, err := b.bucket.UploadPart(imur, bytes.NewReader(buf), int64(len(buf)), partNum)
-		if err != nil {
-			return joinAbortErr(err, b.bucket.AbortMultipartUpload(imur))
-		}
-		parts = append(parts, up)
-		partNum++
-		if size > 0 {
-			remaining -= int64(got)
-			if remaining <= 0 {
-				break
-			}
-		}
-		if readErr == io.EOF || readErr == io.ErrUnexpectedEOF {
-			break
-		}
-		if readErr != nil {
-			return joinAbortErr(readErr, b.bucket.AbortMultipartUpload(imur))
-		}
+	parts, err := uploadParts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (oss.UploadPart, error) {
+		return b.bucket.UploadPart(imur, bytes.NewReader(data), int64(len(data)), partNum, oss.WithContext(ctx))
+	})
+	if err != nil {
+		return joinAbortErr(err, b.bucket.AbortMultipartUpload(imur))
 	}
 	_, err = b.bucket.CompleteMultipartUpload(imur, parts, oss.WithContext(ctx))
 	return err
