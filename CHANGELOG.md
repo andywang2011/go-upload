@@ -11,6 +11,9 @@
 
 ### Security
 
+- coscred / osscred (S-051): `GetCredential` and `GetPostPolicy` reject `*`, `?`, `..` and control
+  characters with `ErrUnsafePath` (**behavior change**: wildcard resources such as `uploads/*` are no
+  longer possible). `coscred.Config.DurationSeconds` is capped at 7200.
 - osscred (S-052): STS query parameters are built with `url.Values`, so `SessionName` can no longer inject or
   override parameters; `Config.Validate` rejects `SessionName` containing `&`, `=`, whitespace or control
   characters (**behavior change**). Transport errors no longer carry the signed STS URL (AccessKeyId, Signature);

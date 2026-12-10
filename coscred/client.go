@@ -5,8 +5,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/andywang2011/go-upload/internal/stskey"
+
 	sts "github.com/tencentyun/qcloud-cos-sts-sdk/go"
 )
+
+// ErrUnsafePath reports an upload path that could widen the credential.
+var ErrUnsafePath = stskey.ErrUnsafe
 
 type credentialGetter interface {
 	GetCredential(opt *sts.CredentialOptions) (*sts.CredentialResult, error)
@@ -40,7 +45,10 @@ func NewClientWithGetter(cfg Config, getter credentialGetter) (*Client, error) {
 	return &Client{cfg: cfg, getter: getter}, nil
 }
 
-// GetCredential returns temporary credentials for uploadPath (e.g. "uploads/" or "uploads/uid/1/*").
+// GetCredential returns temporary credentials to write the object uploadPath
+// (e.g. "uploads/uid/1/9f1c.jpg"). Wildcards, ".." and control characters are
+// rejected with ErrUnsafePath. Build the key on the server: whatever a client
+// sends here is what it is allowed to overwrite.
 func (c *Client) GetCredential(ctx context.Context, uploadPath string) (*sts.CredentialResult, error) {
 	if c == nil || c.getter == nil {
 		return nil, fmt.Errorf("coscred: client is not initialized")
@@ -49,6 +57,9 @@ func (c *Client) GetCredential(ctx context.Context, uploadPath string) (*sts.Cre
 		return nil, fmt.Errorf("coscred: uploadPath is required")
 	}
 	uploadPath = strings.TrimPrefix(uploadPath, "/")
+	if err := stskey.Check(uploadPath); err != nil {
+		return nil, fmt.Errorf("coscred: %w", err)
+	}
 	resource := fmt.Sprintf("qcs::cos:%s:uid/%s:%s/%s", c.cfg.Region, c.cfg.AppID, c.cfg.Bucket, uploadPath)
 
 	opt := &sts.CredentialOptions{

@@ -16,7 +16,12 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/andywang2011/go-upload/internal/stskey"
 )
+
+// ErrUnsafePath reports an upload path with wildcards, ".." or control characters.
+var ErrUnsafePath = stskey.ErrUnsafe
 
 const (
 	stsSignVersion     = "1.0"
@@ -104,6 +109,9 @@ func (c *Client) GetPostPolicy(ctx context.Context, uploadPath string, expireSec
 		expireSec = minExpireSeconds
 	}
 	uploadPath = strings.TrimPrefix(uploadPath, "/")
+	if err := stskey.Check(uploadPath); err != nil {
+		return nil, fmt.Errorf("osscred: %w", err)
+	}
 
 	response, err := c.AssumeRole(ctx, expireSec)
 	if err != nil {

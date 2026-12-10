@@ -78,7 +78,7 @@ func TestClient_GetCredential_Success(t *testing.T) {
 		},
 	}
 	c, _ := NewClientWithGetter(validConfig(), &mockGetter{result: want})
-	res, err := c.GetCredential(context.Background(), "uploads/uid/1/*")
+	res, err := c.GetCredential(context.Background(), "uploads/uid/1/a.jpg")
 	if err != nil {
 		t.Fatalf("GetCredential: %v", err)
 	}
