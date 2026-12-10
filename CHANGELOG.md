@@ -15,6 +15,8 @@
 
 ### Security
 
+- `PublicURLFromHost` percent-encodes path segments and returns `""` for traversal keys (SEC-011).
+- `RejectPathTraversal` also checks the percent-decoded forms (SEC-012).
 - coscred / osscred (S-051): `GetCredential` and `GetPostPolicy` reject `*`, `?`, `..` and control
   characters with `ErrUnsafePath` (**behavior change**: wildcard resources such as `uploads/*` are no
   longer possible). `coscred.Config.DurationSeconds` is capped at 7200.
