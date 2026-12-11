@@ -5,7 +5,7 @@ Object storage library for Go: upload, download, list, and multipart transfers a
 ## Install
 
 ```bash
-go get github.com/andywang2011/go-upload@v0.1.0
+go get github.com/andywang2011/go-upload@latest
 ```
 
 ## Quick start
