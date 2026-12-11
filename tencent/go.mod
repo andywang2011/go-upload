@@ -3,7 +3,7 @@ module github.com/andywang2011/go-upload/tencent
 go 1.27.4
 
 require (
-	github.com/andywang2011/go-upload v0.2.2
+	github.com/andywang2011/go-upload v0.3.0
 	github.com/tencentyun/cos-go-sdk-v5 v0.7.76
 )
 
