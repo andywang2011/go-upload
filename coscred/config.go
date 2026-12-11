@@ -8,6 +8,7 @@ import (
 const (
 	defaultRegion          = "ap-shanghai"
 	defaultDurationSeconds = 3600
+	maxDurationSeconds     = 7200
 )
 
 // Config holds COS STS settings.
@@ -17,7 +18,7 @@ type Config struct {
 	SecretKey       string
 	Bucket          string
 	Region          string
-	DurationSeconds int64
+	DurationSeconds int64 // default 3600, capped at 7200
 }
 
 // DefaultConfig returns COS STS defaults.
@@ -39,6 +40,7 @@ func (c *Config) Validate() error {
 	if c.DurationSeconds <= 0 {
 		c.DurationSeconds = defaultDurationSeconds
 	}
+	c.DurationSeconds = min(c.DurationSeconds, maxDurationSeconds)
 	return nil
 }
 

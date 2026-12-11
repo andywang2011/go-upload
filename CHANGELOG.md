@@ -9,6 +9,40 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- OSS `Ping` honours the context; the COS client gives up after 60s without response headers (P2 B58).
+
+### Changed (breaking, S-123)
+
+- Cloud drivers moved to their own modules: `go-upload/aliyun`, `go-upload/tencent` (also WeChat), `go-upload/aws`, `go-upload/azure`. The root module no longer links any storage SDK. **Add a blank import for each provider you use**, otherwise `NewStorage` returns `ErrInvalidConfig` naming the missing import. `Config` and the rest of the API are unchanged.
+- New driver API: `Backend`, `BackendFactory`, `Register`, `ListOptions`, `UploadParts`, `ValidateRange`, `AbortContext`, `JoinAbortErr`, `DefaultPartSize`, `COSConfig.RegionOrDefault`.
+- Added `Config.ApplySettings(get)`: one mapping from setting keys to provider fields. Aliyun credentials are accepted as `access_key_id` / `access_key_secret` as well as `access_keyid` / `access_keysecret` (S-123).
+- Tag the root module first, then `aliyun/vX.Y.Z`, `aws/vX.Y.Z`, `azure/vX.Y.Z`, `tencent/vX.Y.Z` after raising their `go-upload` requirement to that tag.
+
+### Documentation
+
+- Multipart cleanup: S3, OSS and COS abort a failed or oversized upload; Azure expires uncommitted blocks itself.
+
+### Changed
+
+- `MultipartConfig.Concurrency` now takes effect for S3, OSS, COS and Azure uploads (S-123); it was ignored and parts went one at a time. With the default of 4, up to 4 x `PartSize` (32 MiB) is buffered per upload. Set it to 1 for the previous behaviour. Ranged downloads are still sequential.
+
+### Security
+
+- `PublicURLFromHost` percent-encodes path segments and returns `""` for traversal keys (SEC-011).
+- `RejectPathTraversal` also checks the percent-decoded forms (SEC-012).
+- coscred / osscred (S-051): `GetCredential` and `GetPostPolicy` reject `*`, `?`, `..` and control
+  characters with `ErrUnsafePath` (**behavior change**: wildcard resources such as `uploads/*` are no
+  longer possible). `coscred.Config.DurationSeconds` is capped at 7200.
+- osscred (S-052): STS query parameters are built with `url.Values`, so `SessionName` can no longer inject or
+  override parameters; `Config.Validate` rejects `SessionName` containing `&`, `=`, whitespace or control
+  characters (**behavior change**). Transport errors no longer carry the signed STS URL (AccessKeyId, Signature);
+  only the host and cause remain. The STS response body is capped at 1 MiB.
+- `WithMaxPutBytes` (S-053) now counts the bytes actually read, so the limit holds when Content-Length is
+  unset, zero or wrong (`Upload` and `UploadLarge`); exceeding it returns `ErrObjectTooLarge`. A known
+  Content-Length above the limit is still rejected up front.
+
 ## [0.2.2] - 2026-11-30
 
 

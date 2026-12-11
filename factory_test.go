@@ -16,7 +16,7 @@ func TestFactory_unknownProvider(t *testing.T) {
 
 func TestNewStorage_pingRetry(t *testing.T) {
 	old := buildBackend
-	buildBackend = func(cfg Config) (objectBackend, error) {
+	buildBackend = func(cfg Config) (Backend, error) {
 		return &pingFailBackend{memBackend: newMemBackend("https://cdn"), okAfter: 2}, nil
 	}
 	defer func() { buildBackend = old }()
@@ -41,12 +41,4 @@ func (p *pingFailBackend) Ping(ctx context.Context) error {
 		return errors.New("ping fail")
 	}
 	return p.memBackend.Ping(ctx)
-}
-
-func TestBuildBackend_cosURL(t *testing.T) {
-	cfg := COSConfig{SecretID: "a", SecretKey: "b", Bucket: "mybucket", Region: "ap-guangzhou"}
-	u, err := cosBucketURL(cfg)
-	if err != nil || u.Host == "" {
-		t.Fatal(err, u)
-	}
 }

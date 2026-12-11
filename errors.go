@@ -21,9 +21,9 @@ var (
 // abortTimeout bounds best-effort multipart abort calls.
 const abortTimeout = 10 * time.Second
 
-// validateRange checks offset and length and returns the inclusive end offset
+// ValidateRange (for drivers) checks offset and length and returns the inclusive end offset
 // (offset+length-1) without overflowing int64.
-func validateRange(offset, length int64) (int64, error) {
+func ValidateRange(offset, length int64) (int64, error) {
 	if offset < 0 || length <= 0 {
 		return 0, fmt.Errorf("%w: offset=%d length=%d", ErrInvalidRange, offset, length)
 	}
@@ -33,13 +33,13 @@ func validateRange(offset, length int64) (int64, error) {
 	return offset + length - 1, nil
 }
 
-// abortContext returns a context for abort calls that survives cancellation of ctx.
-func abortContext(ctx context.Context) (context.Context, context.CancelFunc) {
+// AbortContext (for drivers) returns a context for abort calls that survives cancellation of ctx.
+func AbortContext(ctx context.Context) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.WithoutCancel(ctx), abortTimeout)
 }
 
-// joinAbortErr returns err joined with abortErr when the abort itself failed.
-func joinAbortErr(err, abortErr error) error {
+// JoinAbortErr (for drivers) returns err joined with abortErr when the abort itself failed.
+func JoinAbortErr(err, abortErr error) error {
 	if abortErr == nil {
 		return err
 	}

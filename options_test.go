@@ -12,7 +12,7 @@ func TestPutAndGetOptions(t *testing.T) {
 		t.Fatal()
 	}
 	lo := applyListOptions([]ListOption{WithMaxKeys(5), WithContinuationToken("t"), WithDelimiter("/")})
-	if lo.maxKeys != 5 || lo.continuationToken != "t" || lo.delimiter != "/" {
+	if lo.MaxKeys != 5 || lo.ContinuationToken != "t" || lo.Delimiter != "/" {
 		t.Fatal(lo)
 	}
 }

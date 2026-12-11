@@ -25,7 +25,7 @@ func TestMemBackend_listTruncated(t *testing.T) {
 	mb := newMemBackend("https://cdn")
 	mb.objects["a"] = []byte("1")
 	mb.objects["b"] = []byte("2")
-	_, page, err := mb.List(context.Background(), "", listOptions{maxKeys: 1})
+	_, page, err := mb.List(context.Background(), "", ListOptions{MaxKeys: 1})
 	if err != nil || page == nil || !page.IsTruncated {
 		t.Fatal(err, page)
 	}

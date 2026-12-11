@@ -16,7 +16,12 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/andywang2011/go-upload/internal/stskey"
 )
+
+// ErrUnsafePath reports an upload path with wildcards, ".." or control characters.
+var ErrUnsafePath = stskey.ErrUnsafe
 
 const (
 	stsSignVersion     = "1.0"
@@ -28,6 +33,7 @@ const (
 	httpGet            = "GET"
 	defaultHTTPTimeout = 6 * time.Second
 	minExpireSeconds   = int64(900)
+	maxResponseBytes   = 1 << 20
 )
 
 type doer interface {
@@ -103,6 +109,9 @@ func (c *Client) GetPostPolicy(ctx context.Context, uploadPath string, expireSec
 		expireSec = minExpireSeconds
 	}
 	uploadPath = strings.TrimPrefix(uploadPath, "/")
+	if err := stskey.Check(uploadPath); err != nil {
+		return nil, fmt.Errorf("osscred: %w", err)
+	}
 
 	response, err := c.AssumeRole(ctx, expireSec)
 	if err != nil {
@@ -142,42 +151,60 @@ func (c *Client) generateSignedURL(expireSec int64) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	queryStr := "SignatureVersion=" + stsSignVersion
-	queryStr += "&Format=" + respBodyFormat
-	queryStr += "&Timestamp=" + url.QueryEscape(c.now().UTC().Format(timeFormat))
-	queryStr += "&RoleArn=" + url.QueryEscape(c.cfg.RoleARN)
-	queryStr += "&RoleSessionName=" + c.cfg.SessionName
-	queryStr += "&AccessKeyId=" + c.cfg.AccessKeyID
-	queryStr += "&SignatureMethod=HMAC-SHA1"
-	queryStr += "&Version=" + stsAPIVersion
-	queryStr += "&Action=AssumeRole"
-	queryStr += "&SignatureNonce=" + nonce
-	queryStr += "&DurationSeconds=" + strconv.FormatInt(expireSec, 10)
+	params := url.Values{}
+	params.Set("SignatureVersion", stsSignVersion)
+	params.Set("Format", respBodyFormat)
+	params.Set("Timestamp", c.now().UTC().Format(timeFormat))
+	params.Set("RoleArn", c.cfg.RoleARN)
+	params.Set("RoleSessionName", c.cfg.SessionName)
+	params.Set("AccessKeyId", c.cfg.AccessKeyID)
+	params.Set("SignatureMethod", "HMAC-SHA1")
+	params.Set("Version", stsAPIVersion)
+	params.Set("Action", "AssumeRole")
+	params.Set("SignatureNonce", nonce)
+	params.Set("DurationSeconds", strconv.FormatInt(expireSec, 10))
 
-	queryParams, err := url.ParseQuery(queryStr)
-	if err != nil {
-		return "", err
-	}
-	result := queryParams.Encode()
+	// Encode escapes every key and value, so no field can add or override a parameter.
+	result := params.Encode()
 	strToSign := httpGet + "&" + percentEncode + "&" + url.QueryEscape(result)
 	hashSign := hmac.New(sha1.New, []byte(c.cfg.AccessKeySecret+"&"))
 	hashSign.Write([]byte(strToSign))
 	signature := base64.StdEncoding.EncodeToString(hashSign.Sum(nil))
-	return stsHost + "?" + queryStr + "&Signature=" + url.QueryEscape(signature), nil
+	return stsHost + "?" + result + "&Signature=" + url.QueryEscape(signature), nil
 }
 
 func (c *Client) sendRequest(ctx context.Context, reqURL string) ([]byte, int, error) {
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, strings.NewReader(""))
 	if err != nil {
-		return nil, -1, err
+		return nil, -1, redactURLError(err)
 	}
 	resp, err := c.doer.Do(httpReq)
 	if err != nil {
-		return nil, -1, err
+		return nil, -1, redactURLError(err)
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(resp.Body)
-	return body, resp.StatusCode, err
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes+1))
+	if err != nil {
+		return nil, resp.StatusCode, err
+	}
+	if len(body) > maxResponseBytes {
+		return nil, resp.StatusCode, fmt.Errorf("osscred: STS response exceeds %d bytes", maxResponseBytes)
+	}
+	return body, resp.StatusCode, nil
+}
+
+// redactURLError drops the signed request URL (AccessKeyId, Signature, ...) carried by
+// *url.Error and keeps only the operation, host and underlying cause.
+func redactURLError(err error) error {
+	var ue *url.Error
+	if !errors.As(err, &ue) {
+		return err
+	}
+	host := "sts"
+	if u, perr := url.Parse(ue.URL); perr == nil && u.Host != "" {
+		host = u.Host
+	}
+	return fmt.Errorf("osscred: %s %s: %w", ue.Op, host, ue.Err)
 }
 
 func (c *Client) handleResponse(responseBody []byte, statusCode int) (*AssumeRoleResponse, error) {

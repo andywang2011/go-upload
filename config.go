@@ -14,7 +14,8 @@ const (
 )
 
 const (
-	defaultPartSize      = 8 * 1024 * 1024
+	// DefaultPartSize is the multipart part size used when none is configured.
+	DefaultPartSize      = 8 * 1024 * 1024
 	defaultConcurrency   = 4
 	defaultThreshold     = 100 * 1024 * 1024
 	defaultTencentRegion = "ap-shanghai"
@@ -24,7 +25,8 @@ const (
 type MultipartConfig struct {
 	// PartSize is the upload part size in bytes.
 	PartSize int64
-	// Concurrency is the number of parallel part uploads.
+	// Concurrency is the number of parallel part uploads (default 4; 1 uploads one
+	// part at a time). Up to Concurrency * PartSize bytes are buffered.
 	Concurrency int
 	// Threshold is the file size above which multipart upload is used.
 	Threshold int64
@@ -138,10 +140,10 @@ type AzureConfig struct {
 func ConfigDefault() Config {
 	return Config{
 		Multipart: MultipartConfig{
-			PartSize:         defaultPartSize,
+			PartSize:         DefaultPartSize,
 			Concurrency:      defaultConcurrency,
 			Threshold:        defaultThreshold,
-			DownloadPartSize: defaultPartSize,
+			DownloadPartSize: DefaultPartSize,
 		},
 		Retry: DefaultRetryConfig(),
 	}
@@ -163,7 +165,7 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("%w: provider name is required", ErrInvalidConfig)
 	}
 	if c.Multipart.PartSize <= 0 {
-		c.Multipart.PartSize = defaultPartSize
+		c.Multipart.PartSize = DefaultPartSize
 	}
 	if c.Multipart.Concurrency <= 0 {
 		c.Multipart.Concurrency = defaultConcurrency
@@ -222,7 +224,8 @@ func (a AzureConfig) valid() bool {
 	return a.AccountName != "" && a.AccountKey != "" && a.Container != ""
 }
 
-func (c COSConfig) regionOrDefault() string {
+// RegionOrDefault returns Region, or the default Tencent region when empty.
+func (c COSConfig) RegionOrDefault() string {
 	if c.Region != "" {
 		return c.Region
 	}
