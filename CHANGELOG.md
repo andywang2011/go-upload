@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Documentation
+
+- Multipart cleanup: S3, OSS and COS abort a failed or oversized upload; Azure expires uncommitted blocks itself.
+
 ### Changed
 
 - `MultipartConfig.Concurrency` now takes effect for S3, OSS, COS and Azure uploads (S-123); it was ignored and parts went one at a time. With the default of 4, up to 4 x `PartSize` (32 MiB) is buffered per upload. Set it to 1 for the previous behaviour. Ranged downloads are still sequential.
