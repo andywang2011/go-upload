@@ -1,3 +1,5 @@
+github.com/andywang2011/go-upload v0.3.0 h1:iqFtSdo7ge6+2beRGEu+UjuIYr/ivP1ysJj+mPgy2qA=
+github.com/andywang2011/go-upload v0.3.0/go.mod h1:eTwakVO1nLpInE2BbeWpuPlqwY0yO8smGa+LBd1U2l0=
 github.com/aws/aws-sdk-go-v2 v1.47.8 h1:fuClo7Un+Bi0EDTnSIPWxVEoJcze+wkGzNA4Vo3jRcQ=
 github.com/aws/aws-sdk-go-v2 v1.47.8/go.mod h1:I8lFSH4MGrZiw2m7miCrRYHsgpC1+HW8uiVGOiPYPcw=
 github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.26 h1:SJNA4XaM8Z09adeTHf/vME93jzl44lJV70pSawIBXac=
