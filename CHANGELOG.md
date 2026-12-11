@@ -13,6 +13,7 @@
 
 - Cloud drivers moved to their own modules: `go-upload/aliyun`, `go-upload/tencent` (also WeChat), `go-upload/aws`, `go-upload/azure`. The root module no longer links any storage SDK. **Add a blank import for each provider you use**, otherwise `NewStorage` returns `ErrInvalidConfig` naming the missing import. `Config` and the rest of the API are unchanged.
 - New driver API: `Backend`, `BackendFactory`, `Register`, `ListOptions`, `UploadParts`, `ValidateRange`, `AbortContext`, `JoinAbortErr`, `DefaultPartSize`, `COSConfig.RegionOrDefault`.
+- Added `Config.ApplySettings(get)`: one mapping from setting keys to provider fields. Aliyun credentials are accepted as `access_key_id` / `access_key_secret` as well as `access_keyid` / `access_keysecret` (S-123).
 - Tag the root module first, then `aliyun/vX.Y.Z`, `aws/vX.Y.Z`, `azure/vX.Y.Z`, `tencent/vX.Y.Z` after raising their `go-upload` requirement to that tag.
 
 ### Documentation
