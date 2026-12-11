@@ -9,7 +9,7 @@
 
 ## [Unreleased]
 
-### Changed (breaking, S-053)
+### Changed (breaking, S-123)
 
 - Cloud drivers moved to their own modules: `go-upload/aliyun`, `go-upload/tencent` (also WeChat), `go-upload/aws`, `go-upload/azure`. The root module no longer links any storage SDK. **Add a blank import for each provider you use**, otherwise `NewStorage` returns `ErrInvalidConfig` naming the missing import. `Config` and the rest of the API are unchanged.
 - New driver API: `Backend`, `BackendFactory`, `Register`, `ListOptions`, `UploadParts`, `ValidateRange`, `AbortContext`, `JoinAbortErr`, `DefaultPartSize`, `COSConfig.RegionOrDefault`.
