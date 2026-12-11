@@ -9,6 +9,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Fixed
 
 - OSS `Ping` honours the context; the COS client gives up after 60s without response headers (P2 B58).
