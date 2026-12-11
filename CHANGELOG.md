@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- OSS `Ping` honours the context; the COS client gives up after 60s without response headers (P2 B58).
+
 ### Changed (breaking, S-123)
 
 - Cloud drivers moved to their own modules: `go-upload/aliyun`, `go-upload/tencent` (also WeChat), `go-upload/aws`, `go-upload/azure`. The root module no longer links any storage SDK. **Add a blank import for each provider you use**, otherwise `NewStorage` returns `ErrInvalidConfig` naming the missing import. `Config` and the rest of the API are unchanged.

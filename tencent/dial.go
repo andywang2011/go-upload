@@ -2,6 +2,7 @@ package tencent
 
 import (
 	"net/http"
+	"time"
 
 	upload "github.com/andywang2011/go-upload"
 	cos "github.com/tencentyun/cos-go-sdk-v5"
@@ -25,9 +26,18 @@ func defaultNewCOSClient(cfg upload.COSConfig) (cosAPI, error) {
 	}
 	c := cos.NewClient(&cos.BaseURL{BucketURL: u}, &http.Client{
 		Transport: &cos.AuthorizationTransport{
+			Transport: headerTimeoutTransport(),
 			SecretID:  cfg.SecretID,
 			SecretKey: cfg.SecretKey,
 		},
 	})
 	return &cosClientAdapter{c}, nil
+}
+
+// headerTimeoutTransport gives up on a server that accepts a request and never
+// answers. It does not limit how long a body takes to transfer; ctx does that.
+func headerTimeoutTransport() http.RoundTripper {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.ResponseHeaderTimeout = 60 * time.Second
+	return t
 }

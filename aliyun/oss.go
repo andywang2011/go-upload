@@ -27,8 +27,7 @@ func newOSSBackend(cfg upload.AliyunConfig, mp upload.MultipartConfig) (upload.B
 }
 
 func (b *ossBackend) Ping(ctx context.Context) error {
-	_, err := b.bucket.ListObjectsV2(oss.MaxKeys(1))
-	_ = ctx
+	_, err := b.bucket.ListObjectsV2(oss.WithContext(ctx), oss.MaxKeys(1))
 	return err
 }
 
