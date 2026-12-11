@@ -65,16 +65,17 @@ func GetWithMultipart() GetOption {
 }
 
 // ListOption configures list operations.
-type ListOption func(*listOptions)
+type ListOption func(*ListOptions)
 
-type listOptions struct {
-	maxKeys           int
-	continuationToken string
-	delimiter         string
+// ListOptions is what a Backend receives for one List call.
+type ListOptions struct {
+	MaxKeys           int
+	ContinuationToken string
+	Delimiter         string
 }
 
-func applyListOptions(opts []ListOption) listOptions {
-	var o listOptions
+func applyListOptions(opts []ListOption) ListOptions {
+	var o ListOptions
 	for _, fn := range opts {
 		if fn != nil {
 			fn(&o)
@@ -85,15 +86,15 @@ func applyListOptions(opts []ListOption) listOptions {
 
 // WithMaxKeys limits keys per page.
 func WithMaxKeys(n int) ListOption {
-	return func(o *listOptions) { o.maxKeys = n }
+	return func(o *ListOptions) { o.MaxKeys = n }
 }
 
 // WithContinuationToken continues a previous list page.
 func WithContinuationToken(token string) ListOption {
-	return func(o *listOptions) { o.continuationToken = token }
+	return func(o *ListOptions) { o.ContinuationToken = token }
 }
 
 // WithDelimiter sets folder delimiter (e.g. "/").
 func WithDelimiter(d string) ListOption {
-	return func(o *listOptions) { o.delimiter = d }
+	return func(o *ListOptions) { o.Delimiter = d }
 }

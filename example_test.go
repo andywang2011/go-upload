@@ -6,6 +6,7 @@ import (
 )
 
 func ExampleNewStorage() {
+	// The driver registers on import: _ "github.com/andywang2011/go-upload/aliyun"
 	cfg := upload.ConfigDefault()
 	cfg.Provider.Name = upload.ProviderAliyun
 	cfg.Aliyun = upload.AliyunConfig{

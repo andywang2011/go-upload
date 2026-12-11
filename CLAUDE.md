@@ -20,7 +20,7 @@ go doc .
 | 入口 | 说明 |
 |---|---|
 | `NewStorage(ctx, cfg)`（factory.go） | 按 provider 构造统一 `Storage` 接口 |
-| Providers | Aliyun OSS（oss.go）、Tencent COS（cos.go + cos_url.go）、WeChat COS 配置、AWS S3（aws.go）、Azure Blob（azure.go） |
+| Providers | 各为独立子模块并经 blank import 注册：`aliyun/`、`tencent/`（含 WeChat）、`aws/`、`azure/`；根包不引任何存储 SDK |
 | 子包 `osscred` / `coscred` | 凭证辅助（STS 场景） |
 | `multipart.go` | 分片上传（支持 cancel） |
 | `backend_iface.go` / `fake_backend.go` | 后端接口与内存 fake（单测用） |

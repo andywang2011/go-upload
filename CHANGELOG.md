@@ -9,6 +9,12 @@
 
 ## [Unreleased]
 
+### Changed (breaking, S-053)
+
+- Cloud drivers moved to their own modules: `go-upload/aliyun`, `go-upload/tencent` (also WeChat), `go-upload/aws`, `go-upload/azure`. The root module no longer links any storage SDK. **Add a blank import for each provider you use**, otherwise `NewStorage` returns `ErrInvalidConfig` naming the missing import. `Config` and the rest of the API are unchanged.
+- New driver API: `Backend`, `BackendFactory`, `Register`, `ListOptions`, `UploadParts`, `ValidateRange`, `AbortContext`, `JoinAbortErr`, `DefaultPartSize`, `COSConfig.RegionOrDefault`.
+- Tag the root module first, then `aliyun/vX.Y.Z`, `aws/vX.Y.Z`, `azure/vX.Y.Z`, `tencent/vX.Y.Z` after raising their `go-upload` requirement to that tag.
+
 ### Documentation
 
 - Multipart cleanup: S3, OSS and COS abort a failed or oversized upload; Azure expires uncommitted blocks itself.

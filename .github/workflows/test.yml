@@ -22,6 +22,11 @@ jobs:
         run: go vet ./...
       - name: Test with race
         run: go test -race -count=1 -cover ./...
+      - name: Vendor driver modules
+        run: |
+          go work init . ./aliyun ./aws ./azure ./tencent
+          for m in aliyun aws azure tencent; do (cd $m && go vet ./... && go test -race -count=1 ./...); done
+          rm go.work go.work.sum 2>/dev/null || true
       - name: staticcheck
         uses: dominikh/staticcheck-action@v1.3.1
         with:

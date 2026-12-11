@@ -50,15 +50,15 @@ func TestConfig_Validate_errors(t *testing.T) {
 
 func TestConfigDefault_multipart(t *testing.T) {
 	c := ConfigDefault()
-	if c.Multipart.PartSize != defaultPartSize {
+	if c.Multipart.PartSize != DefaultPartSize {
 		t.Fatal(c.Multipart)
 	}
 }
 
 func TestCOSConfig_regionOrDefault(t *testing.T) {
 	c := COSConfig{}
-	if c.regionOrDefault() != defaultTencentRegion {
-		t.Fatal(c.regionOrDefault())
+	if c.RegionOrDefault() != defaultTencentRegion {
+		t.Fatal(c.RegionOrDefault())
 	}
 }
 

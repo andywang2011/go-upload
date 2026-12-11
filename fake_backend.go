@@ -8,7 +8,7 @@ import (
 	"sync"
 )
 
-// memBackend is an in-memory objectBackend for unit tests.
+// memBackend is an in-memory Backend for unit tests.
 type memBackend struct {
 	mu      sync.RWMutex
 	objects map[string][]byte
@@ -60,7 +60,7 @@ func (m *memBackend) GetRange(ctx context.Context, key string, w io.Writer, offs
 	if !ok {
 		return ErrNotFound
 	}
-	if _, err := validateRange(offset, length); err != nil {
+	if _, err := ValidateRange(offset, length); err != nil {
 		return err
 	}
 	if offset >= int64(len(data)) {
@@ -74,7 +74,7 @@ func (m *memBackend) GetRange(ctx context.Context, key string, w io.Writer, offs
 	return err
 }
 
-func (m *memBackend) List(ctx context.Context, prefix string, opts listOptions) ([]ObjectInfo, *ListPage, error) {
+func (m *memBackend) List(ctx context.Context, prefix string, opts ListOptions) ([]ObjectInfo, *ListPage, error) {
 	_ = ctx
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -85,8 +85,8 @@ func (m *memBackend) List(ctx context.Context, prefix string, opts listOptions) 
 		}
 		out = append(out, ObjectInfo{Key: k, Size: int64(len(v))})
 	}
-	if opts.maxKeys > 0 && len(out) > opts.maxKeys {
-		out = out[:opts.maxKeys]
+	if opts.MaxKeys > 0 && len(out) > opts.MaxKeys {
+		out = out[:opts.MaxKeys]
 		return out, &ListPage{IsTruncated: true}, nil
 	}
 	return out, &ListPage{}, nil
@@ -127,7 +127,7 @@ func (m *memBackend) DownloadMultipart(ctx context.Context, key string, w io.Wri
 		partSize = mp.PartSize
 	}
 	if partSize <= 0 {
-		partSize = defaultPartSize
+		partSize = DefaultPartSize
 	}
 	for off := int64(0); off < size; off += partSize {
 		n := partSize

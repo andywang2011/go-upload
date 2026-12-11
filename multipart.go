@@ -5,13 +5,13 @@ import (
 	"io"
 )
 
-func uploadInParts(ctx context.Context, b objectBackend, key string, r io.Reader, size int64, mp MultipartConfig) error {
+func uploadInParts(ctx context.Context, b Backend, key string, r io.Reader, size int64, mp MultipartConfig) error {
 	if size <= 0 {
 		return b.UploadMultipart(ctx, key, r, size, mp)
 	}
 	partSize := mp.PartSize
 	if partSize <= 0 {
-		partSize = defaultPartSize
+		partSize = DefaultPartSize
 	}
 	if size <= partSize {
 		return b.Put(ctx, key, r, size, "")
@@ -19,7 +19,7 @@ func uploadInParts(ctx context.Context, b objectBackend, key string, r io.Reader
 	return b.UploadMultipart(ctx, key, r, size, mp)
 }
 
-func downloadInParts(ctx context.Context, b objectBackend, key string, w io.Writer, size int64, mp MultipartConfig) error {
+func downloadInParts(ctx context.Context, b Backend, key string, w io.Writer, size int64, mp MultipartConfig) error {
 	if size <= 0 {
 		size, err := b.Head(ctx, key)
 		if err != nil {

@@ -8,13 +8,13 @@ import (
 )
 
 type storage struct {
-	backend objectBackend
+	backend Backend
 	cfg     Config
 }
 
 var _ Storage = (*storage)(nil)
 
-func newStorage(cfg Config, backend objectBackend) *storage {
+func newStorage(cfg Config, backend Backend) *storage {
 	return &storage{backend: backend, cfg: cfg}
 }
 

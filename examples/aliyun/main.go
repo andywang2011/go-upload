@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/andywang2011/go-upload"
+	_ "github.com/andywang2011/go-upload/aliyun"
 )
 
 func main() {

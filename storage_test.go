@@ -88,7 +88,7 @@ func TestNewStorage_invalidConfig(t *testing.T) {
 
 func TestNewStorage_pingFails(t *testing.T) {
 	old := buildBackend
-	buildBackend = func(cfg Config) (objectBackend, error) {
+	buildBackend = func(cfg Config) (Backend, error) {
 		return &pingFailBackend{memBackend: newMemBackend("https://cdn"), okAfter: 100}, nil
 	}
 	defer func() { buildBackend = old }()
@@ -102,7 +102,7 @@ func TestNewStorage_pingFails(t *testing.T) {
 
 func TestNewStorage_withMemBackendHook(t *testing.T) {
 	old := buildBackend
-	buildBackend = func(cfg Config) (objectBackend, error) {
+	buildBackend = func(cfg Config) (Backend, error) {
 		return newMemBackend("https://mem"), nil
 	}
 	defer func() { buildBackend = old }()
