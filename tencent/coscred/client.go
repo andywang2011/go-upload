@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/andywang2011/go-upload/internal/stskey"
+	upload "github.com/andywang2011/go-upload"
 
 	sts "github.com/tencentyun/qcloud-cos-sts-sdk/go"
 )
 
 // ErrUnsafePath reports an upload path that could widen the credential.
-var ErrUnsafePath = stskey.ErrUnsafe
+var ErrUnsafePath = upload.ErrUnsafeCredentialKey
 
 type credentialGetter interface {
 	GetCredential(opt *sts.CredentialOptions) (*sts.CredentialResult, error)
@@ -57,7 +57,7 @@ func (c *Client) GetCredential(ctx context.Context, uploadPath string) (*sts.Cre
 		return nil, fmt.Errorf("coscred: uploadPath is required")
 	}
 	uploadPath = strings.TrimPrefix(uploadPath, "/")
-	if err := stskey.Check(uploadPath); err != nil {
+	if err := upload.CheckCredentialKey(uploadPath); err != nil {
 		return nil, fmt.Errorf("coscred: %w", err)
 	}
 	resource := fmt.Sprintf("qcs::cos:%s:uid/%s:%s/%s", c.cfg.Region, c.cfg.AppID, c.cfg.Bucket, uploadPath)

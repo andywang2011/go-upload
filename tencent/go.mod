@@ -1,10 +1,11 @@
 module github.com/andywang2011/go-upload/tencent
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/andywang2011/go-upload v0.3.0
 	github.com/tencentyun/cos-go-sdk-v5 v0.7.76
+	github.com/tencentyun/qcloud-cos-sts-sdk v0.0.0-20251226100129-1701383cae15
 )
 
 require (

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
+	"unicode"
 )
 
 // ErrPathTraversal is returned when an object key contains ".." path segments
@@ -39,6 +40,21 @@ func rejectUnsafeSegments(key string) error {
 		if part == ".." {
 			return fmt.Errorf("%w: %q", ErrPathTraversal, key)
 		}
+	}
+	return nil
+}
+
+// ErrUnsafeCredentialKey reports an object key that could widen a temporary
+// credential beyond the single object it was meant for.
+var ErrUnsafeCredentialKey = errors.New("upload: object key must not contain *, ?, .. or control characters")
+
+// CheckCredentialKey rejects keys that are unsafe to embed in the policy of a
+// temporary (STS) credential: wildcards (a CAM resource treats "*" as one),
+// path traversal and control characters. Credential helpers such as
+// aliyun/osscred and tencent/coscred call it before signing a grant.
+func CheckCredentialKey(key string) error {
+	if strings.ContainsAny(key, "*?") || strings.Contains(key, "..") || strings.IndexFunc(key, unicode.IsControl) >= 0 {
+		return ErrUnsafeCredentialKey
 	}
 	return nil
 }

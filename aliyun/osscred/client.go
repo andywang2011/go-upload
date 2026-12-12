@@ -17,11 +17,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/andywang2011/go-upload/internal/stskey"
+	"github.com/andywang2011/go-aliyun/signer"
+	upload "github.com/andywang2011/go-upload"
 )
 
 // ErrUnsafePath reports an upload path with wildcards, ".." or control characters.
-var ErrUnsafePath = stskey.ErrUnsafe
+var ErrUnsafePath = upload.ErrUnsafeCredentialKey
 
 const (
 	stsSignVersion     = "1.0"
@@ -29,7 +30,6 @@ const (
 	stsHost            = "https://sts.aliyuncs.com/"
 	timeFormat         = "2006-01-02T15:04:05Z"
 	respBodyFormat     = "JSON"
-	percentEncode      = "%2F"
 	httpGet            = "GET"
 	defaultHTTPTimeout = 6 * time.Second
 	minExpireSeconds   = int64(900)
@@ -109,7 +109,7 @@ func (c *Client) GetPostPolicy(ctx context.Context, uploadPath string, expireSec
 		expireSec = minExpireSeconds
 	}
 	uploadPath = strings.TrimPrefix(uploadPath, "/")
-	if err := stskey.Check(uploadPath); err != nil {
+	if err := upload.CheckCredentialKey(uploadPath); err != nil {
 		return nil, fmt.Errorf("osscred: %w", err)
 	}
 
@@ -164,12 +164,16 @@ func (c *Client) generateSignedURL(expireSec int64) (string, error) {
 	params.Set("SignatureNonce", nonce)
 	params.Set("DurationSeconds", strconv.FormatInt(expireSec, 10))
 
+	flat := make(map[string]string, len(params))
+	for k := range params {
+		flat[k] = params.Get(k)
+	}
+	signature, err := signer.SignRPC(httpGet, flat, c.cfg.AccessKeySecret)
+	if err != nil {
+		return "", fmt.Errorf("osscred: sign STS request: %w", err)
+	}
 	// Encode escapes every key and value, so no field can add or override a parameter.
 	result := params.Encode()
-	strToSign := httpGet + "&" + percentEncode + "&" + url.QueryEscape(result)
-	hashSign := hmac.New(sha1.New, []byte(c.cfg.AccessKeySecret+"&"))
-	hashSign.Write([]byte(strToSign))
-	signature := base64.StdEncoding.EncodeToString(hashSign.Sum(nil))
 	return stsHost + "?" + result + "&Signature=" + url.QueryEscape(signature), nil
 }
 

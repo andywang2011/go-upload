@@ -1,13 +1,33 @@
 # Changelog
 
+All notable changes to this project will be documented in this file.
 
-## [{ver}] - 2026-11-29
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.4.0] - 2026-12-12
+
+### Changed (BREAKING)
+
+- Import path moves so the root module carries no cloud SDK: `github.com/andywang2011/go-upload/osscred` is now `github.com/andywang2011/go-upload/aliyun/osscred`, and `.../coscred` is now `.../tencent/coscred` (the Tencent STS SDK moved from the root `go.mod` to the `tencent` module).
+- The FTP client from the former go-ftp repository (now deprecated) lives here as the nested module `github.com/andywang2011/go-upload/ftp`; import path `github.com/andywang2011/go-ftp` becomes `github.com/andywang2011/go-upload/ftp`. APIs are unchanged.
+- `osscred` signs the STS request with `github.com/andywang2011/go-aliyun/signer` (`SignRPC`); an empty AccessKey secret is rejected.
 
 ### Added
 
-- AI agent scaffolding (CLAUDE.md, AGENTS.md, .claude skill, .agents, .cursor rule).
+- `CheckCredentialKey` / `ErrUnsafeCredentialKey` in the root package (replaces the internal `stskey` package) for keys embedded in temporary-credential policies.
+- `ExampleStorage_Upload`, `ExampleClient_Upload` and `ExampleClient_Download` (ftp).
+- CI matrix over the root and every nested module, run in a local workspace so drivers are tested against this checkout; govulncheck is blocking.
 
-## [Unreleased]
+### Removed
+
+- The nested `examples` modules, `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md`.
+
+### Changed
+
+- `go` directive raised to 1.27.5 in every module; opaque test names (`p1_`, `s053_`) replaced.
 
 ### Changed
 
@@ -51,7 +71,6 @@
 
 ## [0.2.2] - 2026-11-30
 
-
 ### Added
 
 - `RejectPathTraversal(key)` rejects empty keys, `..` segments, and backslashes; wired into
@@ -62,7 +81,6 @@
 
 - Full driver split into nested modules (oss/cos/s3/azure) is deferred; planned for a later
   release so provider SDKs can be optional dependencies.
-
 
 ## [0.2.0] - 2026-11-07
 
@@ -81,8 +99,6 @@
 ### Changed
 
 - CI uses go-version-file; added race, staticcheck, govulncheck, golangci-lint (gosec).
-
-
 
 - **BREAKING:** `NewStorage(ctx, cfg)` now takes a context bounding the startup ping/retry.
 - `GetRange` validates offset/length and rejects `offset+length` overflow (`ErrInvalidRange`).

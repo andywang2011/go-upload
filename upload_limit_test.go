@@ -22,7 +22,7 @@ func (r *countingInfiniteReader) Read(p []byte) (int, error) {
 	return len(p), nil
 }
 
-func TestS053_Upload_UnknownLengthIsLimited(t *testing.T) {
+func TestUpload_UnknownLengthIsLimited(t *testing.T) {
 	s := mustTestStorage(t, ProviderAliyun)
 	defer s.Close()
 	body := bytes.Repeat([]byte("a"), 1024)
@@ -45,7 +45,7 @@ func TestS053_Upload_UnknownLengthIsLimited(t *testing.T) {
 	}
 }
 
-func TestS053_Upload_InfiniteStreamStopsNearLimit(t *testing.T) {
+func TestUpload_InfiniteStreamStopsNearLimit(t *testing.T) {
 	s := mustTestStorage(t, ProviderAliyun)
 	defer s.Close()
 	r := &countingInfiniteReader{}
@@ -58,7 +58,7 @@ func TestS053_Upload_InfiniteStreamStopsNearLimit(t *testing.T) {
 	}
 }
 
-func TestS053_Upload_AtLimitIsAccepted(t *testing.T) {
+func TestUpload_AtLimitIsAccepted(t *testing.T) {
 	s := mustTestStorage(t, ProviderAliyun)
 	defer s.Close()
 	body := bytes.Repeat([]byte("a"), 100)
@@ -71,7 +71,7 @@ func TestS053_Upload_AtLimitIsAccepted(t *testing.T) {
 	}
 }
 
-func TestS053_UploadLarge_UnknownLengthIsLimited(t *testing.T) {
+func TestUploadLarge_UnknownLengthIsLimited(t *testing.T) {
 	s := mustTestStorage(t, ProviderAliyun)
 	defer s.Close()
 	body := bytes.Repeat([]byte("a"), 1024)
@@ -81,7 +81,7 @@ func TestS053_UploadLarge_UnknownLengthIsLimited(t *testing.T) {
 	}
 }
 
-func TestS053_Upload_NoLimitUnchanged(t *testing.T) {
+func TestUpload_NoLimitUnchanged(t *testing.T) {
 	s := mustTestStorage(t, ProviderAliyun)
 	defer s.Close()
 	body := bytes.Repeat([]byte("a"), 1024)

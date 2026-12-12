@@ -5,39 +5,45 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [".", "aliyun", "aws", "azure", "tencent", "ftp"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
-          cache: true
-      - name: Docs - no Han characters
-        run: python3 scripts/check_no_han.py
-      - name: Docs - README headings
-        run: python3 scripts/check_readme_headings.py
+          go-version-file: ${{ matrix.module }}/go.mod
+      # Nested modules are tested against the root module of this checkout, not
+      # the published tag, so a root change cannot silently break a driver.
+      - name: Local workspace
+        run: go work init . ./aliyun ./aws ./azure ./tencent ./ftp
       - name: Vet
+        working-directory: ${{ matrix.module }}
         run: go vet ./...
       - name: Test with race
+        working-directory: ${{ matrix.module }}
         run: go test -race -count=1 -cover ./...
-      - name: Vendor driver modules
-        run: |
-          go work init . ./aliyun ./aws ./azure ./tencent
-          for m in aliyun aws azure tencent; do (cd $m && go vet ./... && go test -race -count=1 ./...); done
-          rm go.work go.work.sum 2>/dev/null || true
       - name: staticcheck
         uses: dominikh/staticcheck-action@v1.3.1
         with:
           version: "latest"
           install-go: false
+          working-directory: ${{ matrix.module }}
       - name: govulncheck
+        working-directory: ${{ matrix.module }}
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@latest
           govulncheck ./...
-      - name: golangci-lint
-        continue-on-error: true
-        run: |
-          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
-          golangci-lint run --timeout=5m
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: README headings
+        run: python3 scripts/check_readme_headings.py

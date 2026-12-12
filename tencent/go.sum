@@ -26,6 +26,8 @@ github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/kms v1.0.563/go.mod h1:
 github.com/tencentyun/cos-go-sdk-v5 v0.7.76 h1:x0q1v3PXKd/hbxcFEPtn7Z3Fu8nY78TH/IkSDvfT2MM=
 github.com/tencentyun/cos-go-sdk-v5 v0.7.76/go.mod h1:STbTNaNKq03u+gscPEGOahKzLcGSYOj6Dzc5zNay7Pg=
 github.com/tencentyun/qcloud-cos-sts-sdk v0.0.0-20250515025012-e0eec8a5d123/go.mod h1:b18KQa4IxHbxeseW1GcZox53d7J0z39VNONTxvvlkXw=
+github.com/tencentyun/qcloud-cos-sts-sdk v0.0.0-20251226100129-1701383cae15 h1:ceXg2gL1PnHKB1jtSscriAoxzxuVxK3kKnj5VJO2RlU=
+github.com/tencentyun/qcloud-cos-sts-sdk v0.0.0-20251226100129-1701383cae15/go.mod h1:b18KQa4IxHbxeseW1GcZox53d7J0z39VNONTxvvlkXw=
 go.uber.org/goleak v1.3.0 h1:2K3zAYmnTNqV73imy9J1T3WC+gmCePx2hEGkimedGto=
 go.uber.org/goleak v1.3.0/go.mod h1:CoHD4mav9JJNrW/WLlf7HGZPjdw8EucARQHekz1X6bE=
 golang.org/x/sync v0.0.0-20190423024810-112230192c58/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=

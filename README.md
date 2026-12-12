@@ -29,14 +29,13 @@ defer store.Close()
 
 ## Examples
 
-```bash
-cd go-upload/examples/aliyun && go run .
-cd go-upload/examples/cos && go run .
-```
+Runnable, compile-checked examples live in the `example_test.go` files and render on pkg.go.dev (see `ExampleNewStorage` and `ExampleStorage_Upload`).
 
-Driver modules (import the ones you use): [aliyun](aliyun/), [tencent](tencent/), [aws](aws/), [azure](azure/).
+One repository, several Go modules, so you only download the SDK you use. The root module has no cloud SDK in its dependency graph:
 
-Subpackages for browser STS upload: `coscred` (Tencent COS), `osscred` (Aliyun OSS).
+- Drivers (import the ones you use): [aliyun](aliyun/), [tencent](tencent/), [aws](aws/), [azure](azure/).
+- [ftp](ftp/): FTP / FTPS client (`github.com/andywang2011/go-upload/ftp`, merged from the former go-ftp).
+- Browser STS upload helpers: `aliyun/osscred` (Aliyun OSS) and `tencent/coscred` (Tencent COS).
 
 ## License
 
