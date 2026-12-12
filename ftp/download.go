@@ -25,7 +25,7 @@ func (c *ftpClient) Download(ctx context.Context, remotePath, localPath string, 
 	if err := validateRemotePath(remotePath); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(localPath), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(localPath), 0o750); err != nil {
 		return err
 	}
 	to := applyTransferOpts(opts, c.transferBuf)
@@ -41,9 +41,9 @@ func (c *ftpClient) Download(ctx context.Context, remotePath, localPath string, 
 	var openErr error
 	if to.resumeEnabled() {
 		if plan.truncateLocal {
-			f, openErr = os.Create(localPath)
+			f, openErr = os.Create(localPath) //nolint:gosec // G304: localPath is chosen by the caller
 		} else {
-			f, openErr = os.OpenFile(localPath, os.O_CREATE|os.O_WRONLY, 0o644)
+			f, openErr = os.OpenFile(localPath, os.O_CREATE|os.O_WRONLY, 0o644) //nolint:gosec // G304: localPath is chosen by the caller
 		}
 		if openErr != nil {
 			return openErr
@@ -55,14 +55,17 @@ func (c *ftpClient) Download(ctx context.Context, remotePath, localPath string, 
 			}
 		}
 	} else {
-		f, openErr = os.Create(localPath)
+		f, openErr = os.Create(localPath) //nolint:gosec // G304: localPath is chosen by the caller
 		if openErr != nil {
 			return openErr
 		}
 	}
-	defer f.Close()
-
 	if err := c.downloadAtOffset(ctx, remotePath, f, plan.offset, to); err != nil {
+		_ = f.Close()
+		return err
+	}
+	// The file was written to: a failed Close can mean lost data, so report it.
+	if err := f.Close(); err != nil {
 		return err
 	}
 	return c.verifyDownloadSize(ctx, remotePath, localPath, plan)
@@ -88,7 +91,7 @@ func (c *ftpClient) DownloadWriter(ctx context.Context, remotePath string, w io.
 
 func (c *ftpClient) downloadAtOffset(ctx context.Context, remotePath string, w io.Writer, offset int64, to transferOpts) error {
 	return c.withAbort(ctx, func() error {
-		resp, err := c.conn.RetrFrom(remotePath, uint64(offset))
+		resp, err := c.conn.RetrFrom(remotePath, uint64(offset)) //nolint:gosec // G115: offset is a non-negative file size
 		if err != nil {
 			if offset > 0 {
 				return fmt.Errorf("ftp retr from %d: %w", offset, wrapResumeNotSupported(err))

@@ -1,4 +1,4 @@
-// Tencent COS / WeChat COS driver (providers: tencent, wechat).
+// Package tencent is the Tencent COS / WeChat COS driver (providers: tencent, wechat).
 package tencent
 
 import (
@@ -91,7 +91,7 @@ func (b *cosBackend) Put(ctx context.Context, key string, r io.Reader, size int6
 		},
 	}
 	if size > 0 {
-		opt.ObjectPutHeaderOptions.ContentLength = size
+		opt.ContentLength = size
 	}
 	_, err := b.client.ObjectPut(ctx, key, r, opt)
 	return mapCOSErr(err)
@@ -182,7 +182,7 @@ func (b *cosBackend) UploadMultipart(ctx context.Context, key string, r io.Reade
 		return err
 	}
 	uploadID := v.UploadID
-	completeParts, err := upload.UploadParts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (cos.Object, error) {
+	completeParts, err := upload.Parts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (cos.Object, error) {
 		resp, err := b.client.ObjectUploadPart(ctx, key, uploadID, partNum, bytes.NewReader(data), nil)
 		if err != nil {
 			return cos.Object{}, err

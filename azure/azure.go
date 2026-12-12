@@ -1,4 +1,4 @@
-// Microsoft Azure Blob driver (provider: azure).
+// Package azure is the Microsoft Azure Blob driver (provider: azure).
 package azure
 
 import (
@@ -159,7 +159,7 @@ func (b *azureBackend) UploadMultipart(ctx context.Context, key string, r io.Rea
 
 var azureUploadMultipart = func(b *azureBackend, ctx context.Context, key string, r io.Reader, size int64, mp upload.MultipartConfig) error {
 	bc := b.blobClient(key)
-	blockIDs, err := upload.UploadParts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (string, error) {
+	blockIDs, err := upload.Parts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (string, error) {
 		blockID := base64.StdEncoding.EncodeToString([]byte(fmt.Sprintf("%05d", partNum-1)))
 		_, err := bc.StageBlock(ctx, blockID, streaming.NopCloser(bytes.NewReader(data)), nil)
 		return blockID, err

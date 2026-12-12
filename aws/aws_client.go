@@ -1,4 +1,3 @@
-// AWS client construction (provider: aws).
 package aws
 
 import (

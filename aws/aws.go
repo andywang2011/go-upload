@@ -1,4 +1,4 @@
-// AWS S3 driver (provider: aws). Uses aws-sdk-go-v2/service/s3 under the hood.
+// Package aws is the AWS S3 driver (provider: aws). It uses aws-sdk-go-v2/service/s3 under the hood.
 package aws
 
 import (
@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"math"
 	"strings"
 
 	upload "github.com/andywang2011/go-upload"
@@ -101,7 +102,7 @@ func (b *awsBackend) List(ctx context.Context, prefix string, opts upload.ListOp
 		Prefix: aws.String(prefix),
 	}
 	if opts.MaxKeys > 0 {
-		in.MaxKeys = aws.Int32(int32(opts.MaxKeys))
+		in.MaxKeys = aws.Int32(int32(min(opts.MaxKeys, math.MaxInt32))) //nolint:gosec // G115: clamped to the int32 range
 	}
 	if opts.ContinuationToken != "" {
 		in.ContinuationToken = aws.String(opts.ContinuationToken)
@@ -184,12 +185,12 @@ func (b *awsBackend) UploadMultipart(ctx context.Context, key string, r io.Reade
 		})
 		return upload.JoinAbortErr(cause, abortErr)
 	}
-	completed, err := upload.UploadParts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (types.CompletedPart, error) {
+	completed, err := upload.Parts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (types.CompletedPart, error) {
 		up, err := b.client.UploadPart(ctx, &s3.UploadPartInput{
 			Bucket:     aws.String(b.cfg.Bucket),
 			Key:        aws.String(key),
 			UploadId:   uploadID,
-			PartNumber: aws.Int32(int32(partNum)),
+			PartNumber: aws.Int32(int32(partNum)), //nolint:gosec // G115: S3 allows at most 10000 parts
 			Body:       bytes.NewReader(data),
 		})
 		if err != nil {
@@ -199,7 +200,7 @@ func (b *awsBackend) UploadMultipart(ctx context.Context, key string, r io.Reade
 		if up.ETag != nil {
 			etag = *up.ETag
 		}
-		return types.CompletedPart{PartNumber: aws.Int32(int32(partNum)), ETag: aws.String(etag)}, nil
+		return types.CompletedPart{PartNumber: aws.Int32(int32(partNum)), ETag: aws.String(etag)}, nil //nolint:gosec // G115: S3 allows at most 10000 parts
 	})
 	if err != nil {
 		return abort(err)

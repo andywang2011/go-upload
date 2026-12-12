@@ -29,7 +29,7 @@ func RejectPathTraversal(key string) error {
 		}
 		decoded = next
 	}
-	return nil
+	return nil //nolint:nilerr // a malformed escape only stops further decoding; every decoded layer was already checked
 }
 
 func rejectUnsafeSegments(key string) error {

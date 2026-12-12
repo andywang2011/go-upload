@@ -2,6 +2,7 @@ package upload_test
 
 import (
 	"context"
+
 	"github.com/andywang2011/go-upload"
 )
 

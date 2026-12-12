@@ -150,8 +150,8 @@ type limitedReader struct {
 	exceeded bool
 }
 
-func newLimitedReader(r io.Reader, max int64) *limitedReader {
-	return &limitedReader{r: r, max: max}
+func newLimitedReader(r io.Reader, maxBytes int64) *limitedReader {
+	return &limitedReader{r: r, max: maxBytes}
 }
 
 func (l *limitedReader) Read(p []byte) (int, error) {

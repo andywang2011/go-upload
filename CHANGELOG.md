@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `upload.UploadParts` is renamed `upload.Parts` (the old name stuttered). Drivers must call the new name.
+- `ftp.Download` creates missing local directories with mode 0750 instead of 0755.
+- `ftp.Download` now returns the error from closing the written file instead of discarding it.
+- Fixed: S3 list `MaxKeys` and part numbers are clamped to the int32 range instead of wrapping.
+
 ## [0.4.0] - 2026-12-12
 
 ### Changed (BREAKING)

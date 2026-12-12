@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/hmac"
 	"crypto/rand"
-	"crypto/sha1"
+	"crypto/sha1" //nolint:gosec // G505: the OSS/STS HMAC-SHA1 signature is mandated by the Aliyun API
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"

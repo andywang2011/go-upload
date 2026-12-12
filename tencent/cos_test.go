@@ -26,7 +26,7 @@ func (m *mockCOS) BucketGet(ctx context.Context, opt *cos.BucketGetOptions) (*co
 		}
 		res.Contents = append(res.Contents, cos.Object{Key: k, Size: int64(len(v))})
 	}
-	return res, &cos.Response{Response: &http.Response{StatusCode: 200}}, nil
+	return res, &cos.Response{Response: &http.Response{StatusCode: http.StatusOK}}, nil
 }
 
 func (m *mockCOS) ObjectPut(ctx context.Context, name string, r io.Reader, opt *cos.ObjectPutOptions) (*cos.Response, error) {
@@ -35,7 +35,7 @@ func (m *mockCOS) ObjectPut(ctx context.Context, name string, r io.Reader, opt *
 		m.objects = map[string][]byte{}
 	}
 	m.objects[name] = data
-	return &cos.Response{Response: &http.Response{StatusCode: 200}}, nil
+	return &cos.Response{Response: &http.Response{StatusCode: http.StatusOK}}, nil
 }
 
 func (m *mockCOS) ObjectGet(ctx context.Context, name string, opt *cos.ObjectGetOptions) (*cos.Response, error) {
@@ -43,7 +43,7 @@ func (m *mockCOS) ObjectGet(ctx context.Context, name string, opt *cos.ObjectGet
 	if !ok {
 		return nil, errors.New("404 NoSuchKey")
 	}
-	return &cos.Response{Response: &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(data))}}, nil
+	return &cos.Response{Response: &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(data))}}, nil
 }
 
 func (m *mockCOS) ObjectHead(ctx context.Context, name string, opt *cos.ObjectHeadOptions) (*cos.Response, error) {
@@ -53,31 +53,31 @@ func (m *mockCOS) ObjectHead(ctx context.Context, name string, opt *cos.ObjectHe
 	}
 	h := make(http.Header)
 	h.Set("Content-Length", strconv.Itoa(len(data)))
-	return &cos.Response{Response: &http.Response{StatusCode: 200, Header: h}}, nil
+	return &cos.Response{Response: &http.Response{StatusCode: http.StatusOK, Header: h}}, nil
 }
 
 func (m *mockCOS) ObjectDelete(ctx context.Context, name string) (*cos.Response, error) {
 	delete(m.objects, name)
-	return &cos.Response{Response: &http.Response{StatusCode: 204}}, nil
+	return &cos.Response{Response: &http.Response{StatusCode: http.StatusNoContent}}, nil
 }
 
 func (m *mockCOS) ObjectInitiateMultipartUpload(ctx context.Context, name string, opt *cos.InitiateMultipartUploadOptions) (*cos.InitiateMultipartUploadResult, *cos.Response, error) {
-	return &cos.InitiateMultipartUploadResult{UploadID: "up"}, &cos.Response{Response: &http.Response{StatusCode: 200}}, nil
+	return &cos.InitiateMultipartUploadResult{UploadID: "up"}, &cos.Response{Response: &http.Response{StatusCode: http.StatusOK}}, nil
 }
 
 func (m *mockCOS) ObjectUploadPart(ctx context.Context, name, uploadID string, partNumber int, r io.Reader, opt *cos.ObjectUploadPartOptions) (*cos.Response, error) {
 	_, _ = io.ReadAll(r)
 	h := make(http.Header)
 	h.Set("ETag", `"etag"`)
-	return &cos.Response{Response: &http.Response{StatusCode: 200, Header: h}}, nil
+	return &cos.Response{Response: &http.Response{StatusCode: http.StatusOK, Header: h}}, nil
 }
 
 func (m *mockCOS) ObjectCompleteMultipartUpload(ctx context.Context, name, uploadID string, opt *cos.CompleteMultipartUploadOptions) (*cos.CompleteMultipartUploadResult, *cos.Response, error) {
-	return &cos.CompleteMultipartUploadResult{}, &cos.Response{Response: &http.Response{StatusCode: 200}}, nil
+	return &cos.CompleteMultipartUploadResult{}, &cos.Response{Response: &http.Response{StatusCode: http.StatusOK}}, nil
 }
 
 func (m *mockCOS) ObjectAbortMultipartUpload(ctx context.Context, name, uploadID string) (*cos.Response, error) {
-	return &cos.Response{Response: &http.Response{StatusCode: 204}}, nil
+	return &cos.Response{Response: &http.Response{StatusCode: http.StatusNoContent}}, nil
 }
 
 func (m *mockCOS) BucketBaseURL() string { return "https://cos.example" }

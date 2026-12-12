@@ -9,10 +9,15 @@ import (
 )
 
 var (
-	ErrInvalidConfig  = errors.New("upload: invalid config")
+	// ErrInvalidConfig is returned when a Config fails validation.
+	ErrInvalidConfig = errors.New("upload: invalid config")
+	// ErrNotInitialized is returned when a nil or closed client is used.
 	ErrNotInitialized = errors.New("upload: not initialized")
-	ErrNotFound       = errors.New("upload: object not found")
-	ErrUnsupported    = errors.New("upload: unsupported operation")
+	// ErrNotFound is returned when the object does not exist.
+	ErrNotFound = errors.New("upload: object not found")
+	// ErrUnsupported is returned when the backend does not support the operation.
+	ErrUnsupported = errors.New("upload: unsupported operation")
+	// ErrObjectTooLarge is returned when an object exceeds the simple-upload size limit.
 	ErrObjectTooLarge = errors.New("upload: object too large for simple upload")
 	// ErrInvalidRange is returned for negative offsets, non-positive lengths, or offset+length overflow.
 	ErrInvalidRange = errors.New("upload: invalid range")

@@ -3,6 +3,7 @@ package azure
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
@@ -40,7 +41,7 @@ func azureNotFound(err error) bool {
 		return false
 	}
 	var respErr *azcore.ResponseError
-	if errors.As(err, &respErr) && respErr.StatusCode == 404 {
+	if errors.As(err, &respErr) && respErr.StatusCode == http.StatusNotFound {
 		return true
 	}
 	return strings.Contains(err.Error(), "BlobNotFound") || strings.Contains(err.Error(), "404")

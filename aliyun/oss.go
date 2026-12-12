@@ -1,4 +1,4 @@
-// Aliyun OSS driver (provider: aliyun).
+// Package aliyun is the Aliyun OSS driver (provider: aliyun).
 package aliyun
 
 import (
@@ -116,7 +116,7 @@ func (b *ossBackend) UploadMultipart(ctx context.Context, key string, r io.Reade
 	if err != nil {
 		return err
 	}
-	parts, err := upload.UploadParts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (oss.UploadPart, error) {
+	parts, err := upload.Parts(ctx, r, size, mp, func(ctx context.Context, partNum int, data []byte) (oss.UploadPart, error) {
 		return b.bucket.UploadPart(imur, bytes.NewReader(data), int64(len(data)), partNum, oss.WithContext(ctx))
 	})
 	if err != nil {

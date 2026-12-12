@@ -24,11 +24,11 @@ func (c *ftpClient) Upload(ctx context.Context, localPath, remotePath string, op
 	if err := validateRemotePath(remotePath); err != nil {
 		return err
 	}
-	f, err := os.Open(localPath)
+	f, err := os.Open(localPath) //nolint:gosec // G304: localPath is chosen by the caller
 	if err != nil {
 		return fmt.Errorf("ftp open local: %w", err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // read-only file: a Close error carries no information
 	return c.uploadAt(ctx, f, remotePath, localPath, opts...)
 }
 
@@ -59,7 +59,7 @@ func (c *ftpClient) uploadAt(ctx context.Context, r io.Reader, remotePath, local
 	wrapped := &contextReader{ctx: ctx, r: r}
 	storErr := c.withAbort(ctx, func() error {
 		if plan.offset > 0 || to.resumeEnabled() {
-			return c.conn.StorFrom(remotePath, wrapped, uint64(plan.offset))
+			return c.conn.StorFrom(remotePath, wrapped, uint64(plan.offset)) //nolint:gosec // G115: offset is a non-negative file size
 		}
 		return c.conn.Stor(remotePath, wrapped)
 	})

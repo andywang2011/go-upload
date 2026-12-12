@@ -5,6 +5,7 @@ import ftplib "github.com/jlaffaye/ftp"
 // EntryType classifies a remote directory entry.
 type EntryType int
 
+// Entry types reported by List and Walk.
 const (
 	EntryTypeFile EntryType = iota
 	EntryTypeFolder

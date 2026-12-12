@@ -6,12 +6,12 @@ import (
 	"sync"
 )
 
-// UploadParts (for drivers) reads r sequentially in partSize chunks and uploads up to
+// Parts reads r sequentially in partSize chunks and uploads up to
 // mp.Concurrency of them at a time (values below 1 mean one at a time), so at
 // most Concurrency parts are buffered. size <= 0 reads r to EOF. It returns the
 // upload results in part order, after every started upload has finished, so the
 // caller can safely abort. The first failure cancels the context of the others.
-func UploadParts[T any](ctx context.Context, r io.Reader, size int64, mp MultipartConfig,
+func Parts[T any](ctx context.Context, r io.Reader, size int64, mp MultipartConfig,
 	upload func(ctx context.Context, partNum int, data []byte) (T, error),
 ) ([]T, error) {
 	partSize := mp.PartSize

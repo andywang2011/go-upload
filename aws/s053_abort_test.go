@@ -33,7 +33,7 @@ func (m *abortCountingAWS) CompleteMultipartUpload(context.Context, *s3.Complete
 
 // S-053: a stream that turns out too large aborts the multipart upload.
 func TestS053_OversizedStreamAbortsMultipart(t *testing.T) {
-	for _, max := range []int64{4, 5, 8, 9} {
+	for _, limit := range []int64{4, 5, 8, 9} {
 		client := &abortCountingAWS{}
 		upload.Register(upload.ProviderAWS, func(upload.Config) (upload.Backend, error) {
 			return &awsBackend{client: client, cfg: upload.AWSConfig{Bucket: "b"}}, nil
@@ -46,12 +46,12 @@ func TestS053_OversizedStreamAbortsMultipart(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		err = st.UploadLarge(context.Background(), "k", bytes.NewReader(make([]byte, 20)), 0, upload.WithMaxPutBytes(max))
+		err = st.UploadLarge(context.Background(), "k", bytes.NewReader(make([]byte, 20)), 0, upload.WithMaxPutBytes(limit))
 		if !errors.Is(err, upload.ErrObjectTooLarge) {
-			t.Fatalf("max %d: err=%v", max, err)
+			t.Fatalf("max %d: err=%v", limit, err)
 		}
 		if client.aborted.Load() != 1 || client.completed.Load() != 0 {
-			t.Fatalf("max %d: aborted=%d completed=%d", max, client.aborted.Load(), client.completed.Load())
+			t.Fatalf("max %d: aborted=%d completed=%d", limit, client.aborted.Load(), client.completed.Load())
 		}
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// Provider names accepted by Config.Provider.
 const (
 	ProviderAliyun  = "aliyun"
 	ProviderTencent = "tencent"

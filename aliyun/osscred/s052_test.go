@@ -24,7 +24,7 @@ type bigBodyDoer struct{ n int }
 
 func (d bigBodyDoer) Do(req *http.Request) (*http.Response, error) {
 	body := assumeRoleOKBody + strings.Repeat(" ", d.n)
-	return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
 }
 
 func TestS052_GenerateSignedURL_EscapesSessionName(t *testing.T) {
