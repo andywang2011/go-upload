@@ -1,7 +1,7 @@
 github.com/aliyun/aliyun-oss-go-sdk v3.0.2+incompatible h1:8psS8a+wKfiLt1iVDX79F7Y6wUM49Lcha2FMXt4UM8g=
 github.com/aliyun/aliyun-oss-go-sdk v3.0.2+incompatible/go.mod h1:T/Aws4fEfogEE9v+HPhhw+CntffsBHJ8nXQCwKr0/g8=
-github.com/andywang2011/go-aliyun/signer v0.1.0 h1:Pehomga/9b57H/q+Mee1JRUAu6m9kDsgf2jhVMVUxD4=
-github.com/andywang2011/go-aliyun/signer v0.1.0/go.mod h1:Lm5A5olVsGO0f4fb6iBjTgBDFUsNoRtcpJCkEoJGu1U=
+github.com/andywang2011/go-alibaba/aliyun/signer v0.1.0 h1:gtJwPNky8sLKR0pcSsCNf7jbY+vyTrWB8R6LAZHio5s=
+github.com/andywang2011/go-alibaba/aliyun/signer v0.1.0/go.mod h1:fDY+LAoT0AEFOi7a91YgoRzYqeWyPh+mcQhheoj2AT8=
 github.com/andywang2011/go-upload v0.4.0 h1:nSBunpc83gFGYfh23wj/d/GG8RNwuSWjo9DFXDiX7O4=
 github.com/andywang2011/go-upload v0.4.0/go.mod h1:Zy7S8XUG+4IpIUqysVBvYEmM37fUJ9lxb7jP2sPW/Lw=
 github.com/kr/pretty v0.2.1 h1:Fmg33tUaq4/8ym9TJN1x7sLJnHVwhP33CNkpYV/7rwI=
