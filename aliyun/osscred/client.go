@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/andywang2011/go-aliyun/signer"
+	"github.com/andywang2011/go-alibaba/aliyun/signer"
 	upload "github.com/andywang2011/go-upload"
 )
 
