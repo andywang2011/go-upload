@@ -1,5 +1,5 @@
-github.com/andywang2011/go-upload v0.4.0 h1:nSBunpc83gFGYfh23wj/d/GG8RNwuSWjo9DFXDiX7O4=
-github.com/andywang2011/go-upload v0.4.0/go.mod h1:Zy7S8XUG+4IpIUqysVBvYEmM37fUJ9lxb7jP2sPW/Lw=
+github.com/andywang2011/go-upload v0.5.0 h1:WrHaQYc4V1gbV1rXVJOYMmtnpuc8WpocCXnx2nEdAjY=
+github.com/andywang2011/go-upload v0.5.0/go.mod h1:Zy7S8XUG+4IpIUqysVBvYEmM37fUJ9lxb7jP2sPW/Lw=
 github.com/clbanning/mxj v1.8.4 h1:HuhwZtbyvyOw+3Z1AowPkU87JkJUSv751ELWaiTpj8I=
 github.com/clbanning/mxj v1.8.4/go.mod h1:BVjHeAH+rl9rs6f+QIpeRl0tfu10SXn1pUSa5PVGJng=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
