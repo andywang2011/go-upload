@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Security: `azure` module upgrades `golang.org/x/net` to v0.64.0 (and `x/sys`, `x/text`), fixing a vulnerability reachable through `idna.Profile.ToASCII`.
+
 ### Changed
 
 - `upload.UploadParts` is renamed `upload.Parts` (the old name stuttered). Drivers must call the new name.
