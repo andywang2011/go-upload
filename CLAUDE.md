@@ -21,7 +21,7 @@ go doc .
 |---|---|
 | `NewStorage(ctx, cfg)`（factory.go） | 按 provider 构造统一 `Storage` 接口 |
 | Providers | 各为独立子模块并经 blank import 注册：`aliyun/`、`tencent/`（含 WeChat）、`aws/`、`azure/`；根包不引任何存储 SDK |
-| `aliyun/osscred` / `tencent/coscred` | STS 凭证辅助（随各云 driver module；签名用 go-aliyun/signer；key 校验用根包 `CheckCredentialKey`） |
+| `aliyun/osscred` / `tencent/coscred` | STS 凭证辅助（随各云 driver module；签名用 go-alibaba/aliyun/signer；key 校验用根包 `CheckCredentialKey`） |
 | `ftp/`（嵌套 module） | FTP/FTPS 客户端（原 go-ftp） |
 | `multipart.go` | 分片上传（支持 cancel） |
 | `backend_iface.go` / `fake_backend.go` | 后端接口与内存 fake（单测用） |
