@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-13
+
+### Added
+
+- Fuzz tests for `RejectPathTraversal` and `CheckCredentialKey`.
+
 ## [0.5.0] - 2026-12-12
 
 ### Security
