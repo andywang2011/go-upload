@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Changed (BREAKING)
 
 - Moved into the go-upload repository as the nested module `github.com/andywang2011/go-upload/ftp` (the former go-ftp repository is deprecated). Import path: `github.com/andywang2011/go-ftp` becomes `github.com/andywang2011/go-upload/ftp`; APIs are unchanged.
