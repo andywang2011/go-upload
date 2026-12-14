@@ -4,6 +4,8 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
+	"fmt"
+	"log/slog"
 	"strconv"
 	"time"
 )
@@ -132,3 +134,20 @@ func (c Config) transferBufferSize() int {
 func (c Config) Addr() string {
 	return c.Host + ":" + strconv.Itoa(c.Port)
 }
+
+// String masks the password; GoString and LogValue keep %#v and slog handlers
+// (JSON included) on the same masked form.
+func (c Config) String() string {
+	pw := ""
+	if c.Password != "" {
+		pw = "***"
+	}
+	return fmt.Sprintf("ftp.Config{Host:%q Port:%d User:%q Password:%q Timeout:%s TLSEnable:%t TLSImplicit:%t AllowCleartext:%t}",
+		c.Host, c.Port, c.User, pw, c.Timeout, c.TLSEnable, c.TLSImplicit, c.AllowCleartext)
+}
+
+// GoString implements fmt.GoStringer.
+func (c Config) GoString() string { return c.String() }
+
+// LogValue implements slog.LogValuer.
+func (c Config) LogValue() slog.Value { return slog.StringValue(c.String()) }

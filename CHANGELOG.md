@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Endpoint overrides (`Aliyun.Endpoint`, `Tencent/Wechat.BaseURL`, `AWS.Endpoint`, `Azure.Endpoint`) are normalized in `Config.Validate`: a bare host gets `https://` (the Aliyun OSS SDK otherwise assumes plain http for it), and plain http is refused unless the host is loopback (local MinIO, Azurite). Invalid ones wrap `ErrInvalidConfig`. **Behaviour change.**
+- `Config`, `AliyunConfig`, `COSConfig`, `AWSConfig`, `AzureConfig` and `ftp.Config` implement `String`, `GoString` and `LogValue`: no secret key, session token or password in `%v`, `%+v`, `%#v` or slog JSON.
+- `Storage.List` applies the same path-traversal check to `prefix` as the other operations.
+
 ## [0.5.1] - 2026-12-13
 
 ### Added

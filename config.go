@@ -2,6 +2,10 @@ package upload
 
 import (
 	"fmt"
+	"log/slog"
+	"net/netip"
+	"net/url"
+	"strings"
 	"time"
 )
 
@@ -182,6 +186,9 @@ func (c *Config) Validate() error {
 	} else {
 		normalizeRetry(&c.Retry)
 	}
+	if err := c.secureEndpoints(); err != nil {
+		return err
+	}
 	switch c.Provider.Name {
 	case ProviderAliyun:
 		if !c.Aliyun.valid() {
@@ -232,3 +239,110 @@ func (c COSConfig) RegionOrDefault() string {
 	}
 	return defaultTencentRegion
 }
+
+// secureEndpoints normalizes every endpoint override to an explicit https URL.
+// A bare host gets "https://" (the Aliyun OSS SDK would otherwise assume plain
+// http for it); plain http is refused unless the host is loopback (local
+// MinIO, Azurite and similar). Credentials and object data travel to these URLs.
+func (c *Config) secureEndpoints() error {
+	for _, e := range []struct {
+		name string
+		p    *string
+	}{
+		{"aliyun endpoint", &c.Aliyun.Endpoint},
+		{"tencent base url", &c.Tencent.BaseURL},
+		{"wechat base url", &c.Wechat.BaseURL},
+		{"aws endpoint", &c.AWS.Endpoint},
+		{"azure endpoint", &c.Azure.Endpoint},
+	} {
+		v, err := secureEndpoint(*e.p)
+		if err != nil {
+			return fmt.Errorf("%w: %s: %v", ErrInvalidConfig, e.name, err)
+		}
+		*e.p = v
+	}
+	return nil
+}
+
+func secureEndpoint(raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", nil
+	}
+	if !strings.Contains(raw, "://") {
+		raw = "https://" + raw
+	}
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return "", fmt.Errorf("not a valid URL")
+	}
+	switch strings.ToLower(u.Scheme) {
+	case "https":
+		return raw, nil
+	case "http":
+		h := u.Hostname()
+		if ip, perr := netip.ParseAddr(h); strings.EqualFold(h, "localhost") || (perr == nil && ip.IsLoopback()) {
+			return raw, nil
+		}
+	}
+	return "", fmt.Errorf("must be https (http is allowed for loopback only)")
+}
+
+func mask(s string) string {
+	if s == "" {
+		return ""
+	}
+	return "***"
+}
+
+// String implementations mask every secret so %v, %+v and %#v are safe.
+// GoString and LogValue (slog, JSON handlers included) reuse them.
+func (a AliyunConfig) String() string {
+	return fmt.Sprintf("upload.AliyunConfig{Endpoint:%q AccessKeyID:%q AccessKeySecret:%q Bucket:%q CDNHost:%q}", a.Endpoint, a.AccessKeyID, mask(a.AccessKeySecret), a.Bucket, a.CDNHost)
+}
+
+// GoString implements fmt.GoStringer.
+func (a AliyunConfig) GoString() string { return a.String() }
+
+// LogValue implements slog.LogValuer.
+func (a AliyunConfig) LogValue() slog.Value { return slog.StringValue(a.String()) }
+
+func (c COSConfig) String() string {
+	return fmt.Sprintf("upload.COSConfig{Region:%q SecretID:%q SecretKey:%q Bucket:%q AppID:%q CDNHost:%q BaseURL:%q}", c.Region, c.SecretID, mask(c.SecretKey), c.Bucket, c.AppID, c.CDNHost, c.BaseURL)
+}
+
+// GoString implements fmt.GoStringer.
+func (c COSConfig) GoString() string { return c.String() }
+
+// LogValue implements slog.LogValuer.
+func (c COSConfig) LogValue() slog.Value { return slog.StringValue(c.String()) }
+
+func (a AWSConfig) String() string {
+	return fmt.Sprintf("upload.AWSConfig{Region:%q AccessKeyID:%q SecretAccessKey:%q SessionToken:%q Bucket:%q Endpoint:%q CDNHost:%q}", a.Region, a.AccessKeyID, mask(a.SecretAccessKey), mask(a.SessionToken), a.Bucket, a.Endpoint, a.CDNHost)
+}
+
+// GoString implements fmt.GoStringer.
+func (a AWSConfig) GoString() string { return a.String() }
+
+// LogValue implements slog.LogValuer.
+func (a AWSConfig) LogValue() slog.Value { return slog.StringValue(a.String()) }
+
+func (a AzureConfig) String() string {
+	return fmt.Sprintf("upload.AzureConfig{AccountName:%q AccountKey:%q Container:%q Endpoint:%q CDNHost:%q}", a.AccountName, mask(a.AccountKey), a.Container, a.Endpoint, a.CDNHost)
+}
+
+// GoString implements fmt.GoStringer.
+func (a AzureConfig) GoString() string { return a.String() }
+
+// LogValue implements slog.LogValuer.
+func (a AzureConfig) LogValue() slog.Value { return slog.StringValue(a.String()) }
+
+func (c Config) String() string {
+	return fmt.Sprintf("upload.Config{Provider:%q Aliyun:%s Tencent:%s Wechat:%s AWS:%s Azure:%s}", c.Provider.Name, c.Aliyun, c.Tencent, c.Wechat, c.AWS, c.Azure)
+}
+
+// GoString implements fmt.GoStringer.
+func (c Config) GoString() string { return c.String() }
+
+// LogValue implements slog.LogValuer.
+func (c Config) LogValue() slog.Value { return slog.StringValue(c.String()) }

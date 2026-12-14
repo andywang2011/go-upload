@@ -118,6 +118,11 @@ func (s *storage) List(ctx context.Context, prefix string, opts ...ListOption) (
 	if s == nil || s.backend == nil {
 		return nil, nil, ErrNotInitialized
 	}
+	if prefix != "" {
+		if err := RejectPathTraversal(prefix); err != nil {
+			return nil, nil, err
+		}
+	}
 	return s.backend.List(ctx, prefix, applyListOptions(opts))
 }
 
