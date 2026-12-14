@@ -9,7 +9,7 @@ import (
 )
 
 // L19: importing the module is enough for NewStorage to find the driver.
-func TestS053_DriverRegisters(t *testing.T) {
+func TestDriverRegisters(t *testing.T) {
 	restore := saveAzureHooks()
 	defer restore()
 	old := newAzureClient

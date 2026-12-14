@@ -8,7 +8,7 @@ import (
 )
 
 // L19: importing the module is enough for NewStorage to find the driver.
-func TestS053_DriverRegisters(t *testing.T) {
+func TestDriverRegisters(t *testing.T) {
 	old := newOSSBucket
 	newOSSBucket = func(upload.AliyunConfig) (ossBucketAPI, error) {
 		return &mockOSSBucket{objects: map[string][]byte{}}, nil

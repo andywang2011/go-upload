@@ -32,7 +32,7 @@ func (m *abortCountingAWS) CompleteMultipartUpload(context.Context, *s3.Complete
 }
 
 // S-053: a stream that turns out too large aborts the multipart upload.
-func TestS053_OversizedStreamAbortsMultipart(t *testing.T) {
+func TestOversizedStreamAbortsMultipart(t *testing.T) {
 	for _, limit := range []int64{4, 5, 8, 9} {
 		client := &abortCountingAWS{}
 		upload.Register(upload.ProviderAWS, func(upload.Config) (upload.Backend, error) {

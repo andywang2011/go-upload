@@ -3,9 +3,12 @@ package upload
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"math"
 	"sync"
+	"testing"
 )
 
 // memBackend is an in-memory Backend for unit tests.
@@ -220,4 +223,68 @@ func SetMemObject(s Storage, key string, data []byte) error {
 	mb.objects[key] = append([]byte(nil), data...)
 	mb.mu.Unlock()
 	return nil
+}
+
+func TestHasPrefix(t *testing.T) {
+	if !hasPrefix("abc", "ab") || hasPrefix("a", "ab") {
+		t.Fatal()
+	}
+}
+
+func TestMemBackend_getRangeEOF(t *testing.T) {
+	mb := newMemBackend("https://cdn")
+	mb.objects["k"] = []byte("ab")
+	err := mb.GetRange(context.Background(), "k", &bytes.Buffer{}, 5, 1)
+	if err == nil {
+		t.Fatal("expected EOF")
+	}
+}
+
+func TestMemBackend_listTruncated(t *testing.T) {
+	mb := newMemBackend("https://cdn")
+	mb.objects["a"] = []byte("1")
+	mb.objects["b"] = []byte("2")
+	_, page, err := mb.List(context.Background(), "", ListOptions{MaxKeys: 1})
+	if err != nil || page == nil || !page.IsTruncated {
+		t.Fatal(err, page)
+	}
+}
+
+func TestValidateRange(t *testing.T) {
+	end, err := ValidateRange(0, 10)
+	if err != nil || end != 9 {
+		t.Fatalf("end=%d err=%v", end, err)
+	}
+	end, err = ValidateRange(math.MaxInt64-1, 1)
+	if err != nil || end != math.MaxInt64-1 {
+		t.Fatalf("end=%d err=%v", end, err)
+	}
+	for _, tc := range []struct{ off, n int64 }{
+		{-1, 1}, {0, 0}, {0, -5},
+		{math.MaxInt64, 1}, {1, math.MaxInt64}, {math.MaxInt64 - 5, 10},
+	} {
+		if _, err := ValidateRange(tc.off, tc.n); !errors.Is(err, ErrInvalidRange) {
+			t.Errorf("ValidateRange(%d,%d) err=%v", tc.off, tc.n, err)
+		}
+	}
+}
+
+func TestMemBackendGetRangeClampsEnd(t *testing.T) {
+	m := newMemBackend("https://cdn")
+	m.objects["k"] = []byte("abcdef")
+	var buf bytes.Buffer
+	if err := m.GetRange(context.Background(), "k", &buf, 2, math.MaxInt64-2); err != nil {
+		t.Fatal(err)
+	}
+	if buf.String() != "cdef" {
+		t.Fatalf("got %q", buf.String())
+	}
+}
+
+func TestMemBackendGetRangeOverflow(t *testing.T) {
+	m := newMemBackend("https://cdn")
+	m.objects["k"] = []byte("abc")
+	if err := m.GetRange(context.Background(), "k", &bytes.Buffer{}, math.MaxInt64-1, 10); !errors.Is(err, ErrInvalidRange) {
+		t.Fatalf("err = %v", err)
+	}
 }

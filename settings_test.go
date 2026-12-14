@@ -6,7 +6,7 @@ import (
 )
 
 // S-123: one mapping from settings keys to provider fields, shared by every app.
-func TestS123_ApplySettings(t *testing.T) {
+func TestApplySettings(t *testing.T) {
 	values := map[string]string{
 		"endpoint": "e", "bucket": "b", "region": "r", "host": "https://cdn", "base_url": "https://base", "app_id": "125",
 		"access_key_id": "id", "access_key_secret": "sec", "secret_id": "sid", "secret_key": "skey",

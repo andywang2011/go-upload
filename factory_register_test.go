@@ -11,7 +11,7 @@ import (
 )
 
 // L19: the root package carries no cloud SDK; drivers register themselves.
-func TestS053_RootHasNoCloudSDK(t *testing.T) {
+func TestRootHasNoCloudSDK(t *testing.T) {
 	out, err := exec.Command("go", "list", "-deps", ".").Output()
 	if err != nil {
 		t.Skip(err)
@@ -23,7 +23,7 @@ func TestS053_RootHasNoCloudSDK(t *testing.T) {
 	}
 }
 
-func TestS053_UnregisteredProviderNamesTheImport(t *testing.T) {
+func TestUnregisteredProviderNamesTheImport(t *testing.T) {
 	cfg := upload.Config{}
 	cfg.Provider.Name = upload.ProviderAWS
 	cfg.AWS = upload.AWSConfig{Region: "r", Bucket: "b", AccessKeyID: "a", SecretAccessKey: "s"}

@@ -9,14 +9,6 @@ import (
 	ftplib "github.com/jlaffaye/ftp"
 )
 
-// Client is the full FTP capability set (upload, download, list, close). Use narrow interfaces when mocking.
-type Client interface {
-	Uploader
-	Downloader
-	Lister
-	Close() error
-}
-
 var _ Client = (*ftpClient)(nil)
 
 type ftpClient struct {

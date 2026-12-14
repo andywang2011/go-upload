@@ -3,8 +3,10 @@ package upload
 import (
 	"bytes"
 	"context"
+	"errors"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestStorage_uploadDownload_list(t *testing.T) {
@@ -191,5 +193,25 @@ func TestSetMemObject(t *testing.T) {
 	var buf bytes.Buffer
 	if err := s.Download(context.Background(), "seed", &buf); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestNewStorageHonorsContext(t *testing.T) {
+	old := buildBackend
+	buildBackend = func(cfg Config) (Backend, error) {
+		return &pingFailBackend{memBackend: newMemBackend("https://cdn"), okAfter: 100}, nil
+	}
+	defer func() { buildBackend = old }()
+	cfg := validTestConfig(ProviderAliyun)
+	cfg.Retry = RetryConfig{MaxAttempts: 5, InitialDelay: time.Hour, MaxDelay: time.Hour, Multiplier: 1}
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	_, err := NewStorage(ctx, cfg)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("err = %v", err)
+	}
+	if time.Since(start) > 5*time.Second {
+		t.Fatal("NewStorage ignored ctx")
 	}
 }

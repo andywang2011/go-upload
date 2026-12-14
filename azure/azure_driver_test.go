@@ -1,4 +1,4 @@
-package aws
+package azure
 
 import (
 	"bytes"
@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blockblob"
 	upload "github.com/andywang2011/go-upload"
-	"github.com/aws/aws-sdk-go-v2/service/s3"
 )
 
 type inflight struct{ now, max, calls atomic.Int32 }
@@ -29,47 +29,36 @@ func (f *inflight) track() {
 	f.now.Add(-1)
 }
 
-type slowAWS struct {
-	mockAWS
-	f     inflight
-	order []int32
+type slowAzure struct {
+	mockAzureBlob
+	f inflight
 }
 
-func (m *slowAWS) UploadPart(_ context.Context, p *s3.UploadPartInput, _ ...func(*s3.Options)) (*s3.UploadPartOutput, error) {
-	_, _ = io.ReadAll(p.Body)
+func (m *slowAzure) StageBlock(_ context.Context, _ string, r io.ReadSeekCloser, _ *blockblob.StageBlockOptions) (blockblob.StageBlockResponse, error) {
+	_, _ = io.ReadAll(r)
 	m.f.track()
-	etag := "e"
-	return &s3.UploadPartOutput{ETag: &etag}, nil
-}
-
-func (m *slowAWS) CompleteMultipartUpload(_ context.Context, p *s3.CompleteMultipartUploadInput, _ ...func(*s3.Options)) (*s3.CompleteMultipartUploadOutput, error) {
-	for _, part := range p.MultipartUpload.Parts {
-		m.order = append(m.order, *part.PartNumber)
-	}
-	return &s3.CompleteMultipartUploadOutput{}, nil
+	return blockblob.StageBlockResponse{}, nil
 }
 
 // S-123: MultipartConfig.Concurrency must bound parallel part uploads.
-func TestRecheckS123_MultipartConcurrencyTakesEffect(t *testing.T) {
+func TestMultipartConcurrencyTakesEffect(t *testing.T) {
 	data := bytes.Repeat([]byte("x"), 32)
 	mp := upload.MultipartConfig{PartSize: 4, Concurrency: 3}
-	a := &slowAWS{}
-	b, f := &awsBackend{client: a, cfg: upload.AWSConfig{Bucket: "bk"}, mp: mp}, &a.f
+	z := &slowAzure{mockAzureBlob: mockAzureBlob{data: map[string][]byte{}}}
+	restore := saveAzureHooks()
+	defer restore()
+	newAzureBlockBlob = func(*azureBackend, string) blockBlobAPI { return z }
+	b, f := &azureBackend{container: "ctr", mp: mp}, &z.f
 	if err := b.UploadMultipart(context.Background(), "k", bytes.NewReader(data), 32, mp); err != nil {
 		t.Fatal(err)
 	}
 	if f.calls.Load() != 8 || f.max.Load() != 3 {
 		t.Errorf("parts=%d max in flight=%d, want 8 and 3", f.calls.Load(), f.max.Load())
 	}
-	for i, n := range a.order {
-		if int(n) != i+1 {
-			t.Fatalf("parts completed out of order: %v", a.order)
-		}
-	}
 }
 
 func TestGetRangeOverflow(t *testing.T) {
-	b := &awsBackend{client: &mockAWS{objects: map[string][]byte{"k": []byte("abc")}}, cfg: upload.AWSConfig{Bucket: "b"}}
+	b := &azureBackend{container: "c"}
 	for _, tc := range []struct{ off, n int64 }{{math.MaxInt64 - 1, 10}, {-1, 1}, {0, 0}} {
 		if err := b.GetRange(context.Background(), "k", &bytes.Buffer{}, tc.off, tc.n); !errors.Is(err, upload.ErrInvalidRange) {
 			t.Errorf("GetRange(%d,%d) err = %v", tc.off, tc.n, err)

@@ -27,7 +27,7 @@ func (d bigBodyDoer) Do(req *http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
 }
 
-func TestS052_GenerateSignedURL_EscapesSessionName(t *testing.T) {
+func TestGenerateSignedURL_EscapesSessionName(t *testing.T) {
 	// Bypass Config.Validate on purpose: the URL builder must be safe on its own.
 	c := &Client{
 		cfg: Config{
@@ -56,7 +56,7 @@ func TestS052_GenerateSignedURL_EscapesSessionName(t *testing.T) {
 	}
 }
 
-func TestS052_Validate_RejectsUnsafeSessionName(t *testing.T) {
+func TestValidate_RejectsUnsafeSessionName(t *testing.T) {
 	for _, name := range []string{"a&b", "a=b", "a b", "a\tb", "a\nb"} {
 		cfg := validConfig()
 		cfg.SessionName = name
@@ -71,7 +71,7 @@ func TestS052_Validate_RejectsUnsafeSessionName(t *testing.T) {
 	}
 }
 
-func TestS052_AssumeRole_ErrorDoesNotLeakSignedURL(t *testing.T) {
+func TestAssumeRole_ErrorDoesNotLeakSignedURL(t *testing.T) {
 	d := &errDoer{}
 	c, err := NewClientWithDoer(Config{AccessKeyID: "AKIDexample", AccessKeySecret: "secret", RoleARN: "acs:ram::1:role/upload"}, d)
 	if err != nil {
@@ -98,7 +98,7 @@ func TestS052_AssumeRole_ErrorDoesNotLeakSignedURL(t *testing.T) {
 	}
 }
 
-func TestS052_AssumeRole_ResponseBodyLimited(t *testing.T) {
+func TestAssumeRole_ResponseBodyLimited(t *testing.T) {
 	c, err := NewClientWithDoer(validConfig(), bigBodyDoer{n: 2 << 20})
 	if err != nil {
 		t.Fatal(err)

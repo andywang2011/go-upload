@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Internal layout only, no API change: every interface now lives in its own `*_iface.go` per module (root and each provider package); `AsUploader` moved to `uploader.go` and `PublicURLFromHost` to `url.go`; the in-memory fake backend (`fake_backend.go`, which was compiled into the library although only tests used it) is now `memory_backend_test.go`; test files are named after the source file they cover and carry no audit-id prefixes.
+
 ### Security
 
 - Endpoint overrides (`Aliyun.Endpoint`, `Tencent/Wechat.BaseURL`, `AWS.Endpoint`, `Azure.Endpoint`) are normalized in `Config.Validate`: a bare host gets `https://` (the Aliyun OSS SDK otherwise assumes plain http for it), and plain http is refused unless the host is loopback (local MinIO, Azurite). Invalid ones wrap `ErrInvalidConfig`. **Behaviour change.**

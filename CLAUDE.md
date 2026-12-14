@@ -24,9 +24,12 @@ go doc .
 | `aliyun/osscred` / `tencent/coscred` | STS 凭证辅助（随各云 driver module；签名用 go-alibaba/aliyun/signer；key 校验用根包 `CheckCredentialKey`） |
 | `ftp/`（嵌套 module） | FTP/FTPS 客户端（原 go-ftp） |
 | `multipart.go` | 分片上传（支持 cancel） |
-| `backend_iface.go` / `fake_backend.go` | 后端接口与内存 fake（单测用） |
+| `*_iface.go` | 每个模块一个接口文件：`storage_iface.go`（Storage）、`backend_iface.go`（Backend）、`uploader_iface.go`（Uploader）；各 provider 子包同理（`oss_iface.go`、`aws_iface.go`、`cos_iface.go`、`blob_iface.go`；ftp 的 `client_iface.go`/`upload_iface.go`/`download_iface.go`/`list_iface.go`） |
+| `memory_backend_test.go` | 内存 fake Backend，仅测试使用（不再随库发布） |
 
-约定：进程内复用一个 `Storage`，退出 `Close`；`fake_backend_test` 模式 = 业务单测注入 fake。
+约定：进程内复用一个 `Storage`，退出 `Close`；业务单测注入内存 fake（见 `memory_backend_test.go`）。
+
+测试文件命名：`<被测源文件>_test.go`；同一源文件的专题测试用 `<源文件>_<主题>_test.go`（如 `storage_upload_limit_test.go`）；共用夹具 `helpers_test.go`；`main_test.go` 放 TestMain。测试函数不带审计编号前缀。
 
 ## 设计约束（doc.go 为事实源）
 
@@ -39,7 +42,7 @@ go doc .
 - **多子包库**：README 只列子包一行链接，API 写各 provider 文件 doc.go。
 - `Storage` 接口方法集 / 分片语义变更 = 破坏性 → CHANGELOG + major；新增 provider 走 minor。
 - 行为变更 → CHANGELOG + 提醒人打 tag；不碰应用侧 go.mod、不加 replace。
-- 测试：fake_backend 注入覆盖 CRUD/分片/cancel/URL 签名；不依赖真实云。
+- 测试：内存 fake 注入覆盖 CRUD/分片/cancel/URL 签名；不依赖真实云。
 
 ## 文档索引
 

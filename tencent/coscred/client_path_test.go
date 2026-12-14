@@ -18,11 +18,3 @@ func TestUnsafeUploadPathRejected(t *testing.T) {
 		}
 	}
 }
-
-func TestConfig_durationCapped(t *testing.T) {
-	cfg := validConfig()
-	cfg.DurationSeconds = 86400
-	if err := cfg.Validate(); err != nil || cfg.DurationSeconds != 7200 {
-		t.Fatalf("duration=%d err=%v", cfg.DurationSeconds, err)
-	}
-}

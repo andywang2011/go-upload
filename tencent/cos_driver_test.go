@@ -1,4 +1,4 @@
-package azure
+package tencent
 
 import (
 	"bytes"
@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blockblob"
 	upload "github.com/andywang2011/go-upload"
+	cos "github.com/tencentyun/cos-go-sdk-v5"
 )
 
 type inflight struct{ now, max, calls atomic.Int32 }
@@ -29,26 +29,23 @@ func (f *inflight) track() {
 	f.now.Add(-1)
 }
 
-type slowAzure struct {
-	mockAzureBlob
+type slowCOS struct {
+	mockCOS
 	f inflight
 }
 
-func (m *slowAzure) StageBlock(_ context.Context, _ string, r io.ReadSeekCloser, _ *blockblob.StageBlockOptions) (blockblob.StageBlockResponse, error) {
+func (m *slowCOS) ObjectUploadPart(_ context.Context, _, _ string, _ int, r io.Reader, _ *cos.ObjectUploadPartOptions) (*cos.Response, error) {
 	_, _ = io.ReadAll(r)
 	m.f.track()
-	return blockblob.StageBlockResponse{}, nil
+	return nil, nil
 }
 
 // S-123: MultipartConfig.Concurrency must bound parallel part uploads.
-func TestRecheckS123_MultipartConcurrencyTakesEffect(t *testing.T) {
+func TestMultipartConcurrencyTakesEffect(t *testing.T) {
 	data := bytes.Repeat([]byte("x"), 32)
 	mp := upload.MultipartConfig{PartSize: 4, Concurrency: 3}
-	z := &slowAzure{mockAzureBlob: mockAzureBlob{data: map[string][]byte{}}}
-	restore := saveAzureHooks()
-	defer restore()
-	newAzureBlockBlob = func(*azureBackend, string) blockBlobAPI { return z }
-	b, f := &azureBackend{container: "ctr", mp: mp}, &z.f
+	c := &slowCOS{mockCOS: mockCOS{objects: map[string][]byte{}}}
+	b, f := &cosBackend{client: c, mp: mp}, &c.f
 	if err := b.UploadMultipart(context.Background(), "k", bytes.NewReader(data), 32, mp); err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +55,7 @@ func TestRecheckS123_MultipartConcurrencyTakesEffect(t *testing.T) {
 }
 
 func TestGetRangeOverflow(t *testing.T) {
-	b := &azureBackend{container: "c"}
+	b := &cosBackend{client: &mockCOS{objects: map[string][]byte{"k": []byte("abc")}}}
 	for _, tc := range []struct{ off, n int64 }{{math.MaxInt64 - 1, 10}, {-1, 1}, {0, 0}} {
 		if err := b.GetRange(context.Background(), "k", &bytes.Buffer{}, tc.off, tc.n); !errors.Is(err, upload.ErrInvalidRange) {
 			t.Errorf("GetRange(%d,%d) err = %v", tc.off, tc.n, err)

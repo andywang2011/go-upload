@@ -3,6 +3,7 @@ package upload
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"strings"
 	"testing"
@@ -92,3 +93,16 @@ func TestPublicURLFromHost(t *testing.T) {
 		t.Fatal()
 	}
 }
+
+func TestJoinAbortErr(t *testing.T) {
+	base := errors.New("base")
+	if got := JoinAbortErr(base, nil); got != base {
+		t.Fatalf("got %v", got)
+	}
+	got := JoinAbortErr(base, errAbort)
+	if !errors.Is(got, base) || !errors.Is(got, errAbort) {
+		t.Fatalf("got %v", got)
+	}
+}
+
+var errAbort = errors.New("abort failed")

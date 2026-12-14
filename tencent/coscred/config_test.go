@@ -30,3 +30,11 @@ func TestDefaultConfig(t *testing.T) {
 		t.Fatalf("defaults: %+v", cfg)
 	}
 }
+
+func TestConfig_durationCapped(t *testing.T) {
+	cfg := validConfig()
+	cfg.DurationSeconds = 86400
+	if err := cfg.Validate(); err != nil || cfg.DurationSeconds != 7200 {
+		t.Fatalf("duration=%d err=%v", cfg.DurationSeconds, err)
+	}
+}

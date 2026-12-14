@@ -41,7 +41,7 @@ func (m *slowOSS) UploadPart(_ oss.InitiateMultipartUploadResult, r io.Reader, _
 }
 
 // S-123: MultipartConfig.Concurrency must bound parallel part uploads.
-func TestRecheckS123_MultipartConcurrencyTakesEffect(t *testing.T) {
+func TestMultipartConcurrencyTakesEffect(t *testing.T) {
 	data := bytes.Repeat([]byte("x"), 32)
 	mp := upload.MultipartConfig{PartSize: 4, Concurrency: 3}
 	o := &slowOSS{}

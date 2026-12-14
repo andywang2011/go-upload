@@ -5,17 +5,12 @@ import (
 	"fmt"
 	"strings"
 
-	upload "github.com/andywang2011/go-upload"
-
+	"github.com/andywang2011/go-upload"
 	sts "github.com/tencentyun/qcloud-cos-sts-sdk/go"
 )
 
 // ErrUnsafePath reports an upload path that could widen the credential.
 var ErrUnsafePath = upload.ErrUnsafeCredentialKey
-
-type credentialGetter interface {
-	GetCredential(opt *sts.CredentialOptions) (*sts.CredentialResult, error)
-}
 
 var _ credentialGetter = (*sts.Client)(nil)
 

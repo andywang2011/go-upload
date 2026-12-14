@@ -8,7 +8,7 @@ import (
 )
 
 // L19: importing the module is enough for NewStorage to find the driver.
-func TestS053_DriverRegisters(t *testing.T) {
+func TestDriverRegisters(t *testing.T) {
 	old := newAWSClient
 	newAWSClient = func(upload.AWSConfig) (awsAPI, error) { return &mockAWS{objects: map[string][]byte{}}, nil }
 	defer func() { newAWSClient = old }()

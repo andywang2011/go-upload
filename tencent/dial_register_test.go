@@ -8,7 +8,7 @@ import (
 )
 
 // L19: importing the module is enough for NewStorage to find the driver.
-func TestS053_DriverRegisters(t *testing.T) {
+func TestDriverRegisters(t *testing.T) {
 	old := newCOSClient
 	newCOSClient = func(upload.COSConfig) (cosAPI, error) { return &mockCOS{objects: map[string][]byte{}}, nil }
 	defer func() { newCOSClient = old }()

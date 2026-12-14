@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/hmac"
 	"crypto/rand"
-	"crypto/sha1" //nolint:gosec // G505: the OSS/STS HMAC-SHA1 signature is mandated by the Aliyun API
+	"crypto/sha1"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"github.com/andywang2011/go-alibaba/aliyun/signer"
-	upload "github.com/andywang2011/go-upload"
+	"github.com/andywang2011/go-upload"
 )
 
 // ErrUnsafePath reports an upload path with wildcards, ".." or control characters.
@@ -35,10 +35,6 @@ const (
 	minExpireSeconds   = int64(900)
 	maxResponseBytes   = 1 << 20
 )
-
-type doer interface {
-	Do(req *http.Request) (*http.Response, error)
-}
 
 type httpDoer struct {
 	client *http.Client
