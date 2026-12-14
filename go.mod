@@ -2,9 +2,7 @@ module github.com/andywang2011/go-upload
 
 go 1.27.5
 
-require (
-	go.uber.org/goleak v1.3.0
-)
+require go.uber.org/goleak v1.3.0
 
 require (
 	github.com/stretchr/testify v1.12.1 // indirect

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-14
+
 ### Changed
 
 - Internal layout only, no API change: every interface now lives in its own `*_iface.go` per module (root and each provider package); `AsUploader` moved to `uploader.go` and `PublicURLFromHost` to `url.go`; the in-memory fake backend (`fake_backend.go`, which was compiled into the library although only tests used it) is now `memory_backend_test.go`; test files are named after the source file they cover and carry no audit-id prefixes.
