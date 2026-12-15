@@ -30,7 +30,7 @@ func (c *Config) ApplySettings(get func(key string) string) error {
 	switch c.Provider.Name {
 	case ProviderAliyun:
 		c.Aliyun = AliyunConfig{
-			Endpoint: get("endpoint"), AccessKeyID: first("access_key_id", "access_keyid"),
+			Endpoint: get("endpoint"), Region: get("region"), AccessKeyID: first("access_key_id", "access_keyid"),
 			AccessKeySecret: first("access_key_secret", "access_keysecret"), Bucket: get("bucket"), CDNHost: host,
 		}
 	case ProviderTencent:

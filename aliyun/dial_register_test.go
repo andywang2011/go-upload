@@ -9,11 +9,9 @@ import (
 
 // L19: importing the module is enough for NewStorage to find the driver.
 func TestDriverRegisters(t *testing.T) {
-	old := newOSSBucket
-	newOSSBucket = func(upload.AliyunConfig) (ossBucketAPI, error) {
-		return &mockOSSBucket{objects: map[string][]byte{}}, nil
-	}
-	defer func() { newOSSBucket = old }()
+	old := newOSSClient
+	newOSSClient = func(upload.AliyunConfig) (ossClientAPI, error) { return &mockOSS{}, nil }
+	defer func() { newOSSClient = old }()
 	{
 		cfg := upload.ConfigDefault()
 		cfg.Provider.Name = upload.ProviderAliyun

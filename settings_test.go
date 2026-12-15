@@ -21,7 +21,7 @@ func TestApplySettings(t *testing.T) {
 		}
 		return cfg
 	}
-	if got, want := apply(ProviderAliyun, values).Aliyun, (AliyunConfig{Endpoint: "e", AccessKeyID: "id", AccessKeySecret: "sec", Bucket: "b", CDNHost: "https://cdn"}); got != want {
+	if got, want := apply(ProviderAliyun, values).Aliyun, (AliyunConfig{Endpoint: "e", Region: "r", AccessKeyID: "id", AccessKeySecret: "sec", Bucket: "b", CDNHost: "https://cdn"}); got != want {
 		t.Errorf("aliyun %+v", got)
 	}
 	old := apply(ProviderAliyun, map[string]string{"access_keyid": "id2", "access_keysecret": "sec2", "cdn_host": "https://c2"}).Aliyun

@@ -1,21 +1,22 @@
 package aliyun
 
 import (
-	"io"
-	"net/http"
+	"context"
 
-	"github.com/aliyun/aliyun-oss-go-sdk/oss"
+	"github.com/aliyun/alibabacloud-oss-go-sdk-v2/oss"
 )
 
-// ossBucketAPI is the OSS operations used by the driver (mockable in tests).
-type ossBucketAPI interface {
-	PutObject(key string, reader io.Reader, options ...oss.Option) error
-	GetObject(key string, options ...oss.Option) (io.ReadCloser, error)
-	DeleteObject(key string, options ...oss.Option) error
-	ListObjectsV2(options ...oss.Option) (oss.ListObjectsResultV2, error)
-	GetObjectMeta(key string, options ...oss.Option) (http.Header, error)
-	InitiateMultipartUpload(key string, options ...oss.Option) (oss.InitiateMultipartUploadResult, error)
-	UploadPart(imur oss.InitiateMultipartUploadResult, reader io.Reader, size int64, partNumber int, options ...oss.Option) (oss.UploadPart, error)
-	CompleteMultipartUpload(imur oss.InitiateMultipartUploadResult, parts []oss.UploadPart, options ...oss.Option) (oss.CompleteMultipartUploadResult, error)
-	AbortMultipartUpload(imur oss.InitiateMultipartUploadResult, options ...oss.Option) error
+// ossClientAPI is the subset of *oss.Client the driver uses (mockable in tests).
+type ossClientAPI interface {
+	PutObject(ctx context.Context, req *oss.PutObjectRequest, optFns ...func(*oss.Options)) (*oss.PutObjectResult, error)
+	GetObject(ctx context.Context, req *oss.GetObjectRequest, optFns ...func(*oss.Options)) (*oss.GetObjectResult, error)
+	DeleteObject(ctx context.Context, req *oss.DeleteObjectRequest, optFns ...func(*oss.Options)) (*oss.DeleteObjectResult, error)
+	ListObjectsV2(ctx context.Context, req *oss.ListObjectsV2Request, optFns ...func(*oss.Options)) (*oss.ListObjectsV2Result, error)
+	HeadObject(ctx context.Context, req *oss.HeadObjectRequest, optFns ...func(*oss.Options)) (*oss.HeadObjectResult, error)
+	InitiateMultipartUpload(ctx context.Context, req *oss.InitiateMultipartUploadRequest, optFns ...func(*oss.Options)) (*oss.InitiateMultipartUploadResult, error)
+	UploadPart(ctx context.Context, req *oss.UploadPartRequest, optFns ...func(*oss.Options)) (*oss.UploadPartResult, error)
+	CompleteMultipartUpload(ctx context.Context, req *oss.CompleteMultipartUploadRequest, optFns ...func(*oss.Options)) (*oss.CompleteMultipartUploadResult, error)
+	AbortMultipartUpload(ctx context.Context, req *oss.AbortMultipartUploadRequest, optFns ...func(*oss.Options)) (*oss.AbortMultipartUploadResult, error)
 }
+
+var _ ossClientAPI = (*oss.Client)(nil)

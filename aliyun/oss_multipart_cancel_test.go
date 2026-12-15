@@ -4,22 +4,21 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"io"
 	"testing"
 
-	"github.com/aliyun/aliyun-oss-go-sdk/oss"
+	"github.com/aliyun/alibabacloud-oss-go-sdk-v2/oss"
 	upload "github.com/andywang2011/go-upload"
 )
 
-type mockOSSPartFail struct{ mockOSSBucket }
+type mockOSSPartFail struct{ mockOSS }
 
-func (m *mockOSSPartFail) UploadPart(imur oss.InitiateMultipartUploadResult, reader io.Reader, size int64, partNumber int, _ ...oss.Option) (oss.UploadPart, error) {
-	return oss.UploadPart{}, errors.New("part failed")
+func (m *mockOSSPartFail) UploadPart(context.Context, *oss.UploadPartRequest, ...func(*oss.Options)) (*oss.UploadPartResult, error) {
+	return nil, errors.New("part failed")
 }
 
 func TestOSSBackend_multipartPartFail(t *testing.T) {
 	b := &ossBackend{
-		bucket: &mockOSSPartFail{mockOSSBucket: mockOSSBucket{objects: map[string][]byte{}}},
+		client: &mockOSSPartFail{},
 		cfg:    upload.AliyunConfig{},
 		mp:     upload.MultipartConfig{PartSize: 4},
 	}

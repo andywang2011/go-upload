@@ -79,8 +79,12 @@ type ProviderSettings struct {
 
 // AliyunConfig is Aliyun OSS settings.
 type AliyunConfig struct {
-	// Endpoint is the OSS endpoint URL.
+	// Endpoint is the OSS endpoint URL, e.g. oss-cn-hangzhou.aliyuncs.com.
 	Endpoint string
+	// Region is the OSS region used for V4 signing, e.g. cn-hangzhou. Optional:
+	// when empty it is derived from a standard endpoint
+	// (oss-<region>[-internal].aliyuncs.com); set it for custom domains.
+	Region string
 	// AccessKeyID is the Aliyun access key ID.
 	AccessKeyID string
 	// AccessKeySecret is the Aliyun access key secret.
@@ -298,7 +302,7 @@ func mask(s string) string {
 // String implementations mask every secret so %v, %+v and %#v are safe.
 // GoString and LogValue (slog, JSON handlers included) reuse them.
 func (a AliyunConfig) String() string {
-	return fmt.Sprintf("upload.AliyunConfig{Endpoint:%q AccessKeyID:%q AccessKeySecret:%q Bucket:%q CDNHost:%q}", a.Endpoint, a.AccessKeyID, mask(a.AccessKeySecret), a.Bucket, a.CDNHost)
+	return fmt.Sprintf("upload.AliyunConfig{Endpoint:%q Region:%q AccessKeyID:%q AccessKeySecret:%q Bucket:%q CDNHost:%q}", a.Endpoint, a.Region, a.AccessKeyID, mask(a.AccessKeySecret), a.Bucket, a.CDNHost)
 }
 
 // GoString implements fmt.GoStringer.

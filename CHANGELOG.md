@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `AliyunConfig.Region` (settings key `region`): the OSS region for V4 signing. Optional for standard endpoints (`oss-<region>[-internal].aliyuncs.com`), required for custom domains and accelerate endpoints.
+
 ### Changed
 
+- **`aliyun`: migrated from the legacy `github.com/aliyun/aliyun-oss-go-sdk` (maintenance only) to the official OSS SDK v2 `github.com/aliyun/alibabacloud-oss-go-sdk-v2` v1.6.2.** Every call now takes the request context natively; signing stays V4, now scoped to the configured region. `Storage` behaviour is unchanged for standard endpoints. Release the root module first: `aliyun` needs the new `AliyunConfig.Region` field.
+- `aliyun`: a multipart upload whose Complete fails is now aborted (the uploaded parts were left behind and billed); ranged reads send `x-oss-range-behavior: standard`, so an unsatisfiable range is an error instead of the whole object; "not found" is detected from the OSS error (HTTP 404 / `NoSuchKey`) instead of matching "404" anywhere in the error text.
 - Provider SDKs refreshed (each provider is its own module): `aws` — `aws-sdk-go-v2` v1.50.0, `config` v1.34.0, `credentials` v1.22.0, `service/s3` v1.119.0; `azure` — `azcore` v1.24.1, `azblob` v1.8.4; `tencent` — `cos-go-sdk-v5` v0.7.77. No API change.
 
 ## [0.6.0] - 2026-12-14

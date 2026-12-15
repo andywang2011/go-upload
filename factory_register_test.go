@@ -16,7 +16,7 @@ func TestRootHasNoCloudSDK(t *testing.T) {
 	if err != nil {
 		t.Skip(err)
 	}
-	for _, sdk := range []string{"aliyun-oss-go-sdk", "aws-sdk-go-v2", "azure-sdk-for-go", "cos-go-sdk"} {
+	for _, sdk := range []string{"aliyun-oss-go-sdk", "alibabacloud-oss-go-sdk", "aws-sdk-go-v2", "azure-sdk-for-go", "cos-go-sdk"} {
 		if strings.Contains(string(out), sdk) {
 			t.Errorf("root package still links %s", sdk)
 		}
