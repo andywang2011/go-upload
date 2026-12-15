@@ -6,7 +6,7 @@
 ## 定位
 
 - 独立 module `github.com/andywang2011/go-upload`：**对象存储统一接口**（上传/下载/列举/删除/分片）。
-- 不依赖其他 go-*；消费方：demo API（`tencentyun.cos` / `aliyun.oss` 上传）。已发布 v0.2.0。
+- 不依赖其他 go-*；消费方：demo API（`tencentyun.cos` / `aliyun.oss` 上传）。版本以 `git tag` / CHANGELOG 为准。
 
 ## Commands
 

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Provider SDKs refreshed (each provider is its own module): `aws` — `aws-sdk-go-v2` v1.50.0, `config` v1.34.0, `credentials` v1.22.0, `service/s3` v1.119.0; `azure` — `azcore` v1.24.1, `azblob` v1.8.4; `tencent` — `cos-go-sdk-v5` v0.7.77. No API change.
+
 ## [0.6.0] - 2026-12-14
 
 ### Changed
