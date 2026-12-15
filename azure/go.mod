@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.1
 	github.com/Azure/azure-sdk-for-go/sdk/storage/azblob v1.8.4
-	github.com/andywang2011/go-upload v0.6.0
+	github.com/andywang2011/go-upload v0.7.0
 )
 
 require (

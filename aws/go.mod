@@ -3,7 +3,7 @@ module github.com/andywang2011/go-upload/aws
 go 1.27.5
 
 require (
-	github.com/andywang2011/go-upload v0.6.0
+	github.com/andywang2011/go-upload v0.7.0
 	github.com/aws/aws-sdk-go-v2 v1.50.0
 	github.com/aws/aws-sdk-go-v2/config v1.34.0
 	github.com/aws/aws-sdk-go-v2/credentials v1.22.0
