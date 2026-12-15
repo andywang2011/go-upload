@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+Driver modules: `aliyun/v0.4.0`, `aws/v0.2.1`, `azure/v0.2.1`, `tencent/v0.3.1` (released right after this tag, requiring go-upload v0.7.0).
+
 ### Added
 
 - `AliyunConfig.Region` (settings key `region`): the OSS region for V4 signing. Optional for standard endpoints (`oss-<region>[-internal].aliyuncs.com`), required for custom domains and accelerate endpoints.
