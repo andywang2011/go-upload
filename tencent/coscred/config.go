@@ -44,6 +44,7 @@ func (c *Config) Validate() error {
 	return nil
 }
 
+// String formats the config for logs; the secret key is never part of the output.
 func (c Config) String() string {
 	return fmt.Sprintf("coscred.Config{AppID:%q Bucket:%q Region:%q}", c.AppID, c.Bucket, c.Region)
 }

@@ -311,6 +311,7 @@ func (a AliyunConfig) GoString() string { return a.String() }
 // LogValue implements slog.LogValuer.
 func (a AliyunConfig) LogValue() slog.Value { return slog.StringValue(a.String()) }
 
+// String masks SecretKey so %v, %+v and %#v are safe.
 func (c COSConfig) String() string {
 	return fmt.Sprintf("upload.COSConfig{Region:%q SecretID:%q SecretKey:%q Bucket:%q AppID:%q CDNHost:%q BaseURL:%q}", c.Region, c.SecretID, mask(c.SecretKey), c.Bucket, c.AppID, c.CDNHost, c.BaseURL)
 }
@@ -321,6 +322,7 @@ func (c COSConfig) GoString() string { return c.String() }
 // LogValue implements slog.LogValuer.
 func (c COSConfig) LogValue() slog.Value { return slog.StringValue(c.String()) }
 
+// String masks SecretAccessKey and SessionToken so %v, %+v and %#v are safe.
 func (a AWSConfig) String() string {
 	return fmt.Sprintf("upload.AWSConfig{Region:%q AccessKeyID:%q SecretAccessKey:%q SessionToken:%q Bucket:%q Endpoint:%q CDNHost:%q}", a.Region, a.AccessKeyID, mask(a.SecretAccessKey), mask(a.SessionToken), a.Bucket, a.Endpoint, a.CDNHost)
 }
@@ -331,6 +333,7 @@ func (a AWSConfig) GoString() string { return a.String() }
 // LogValue implements slog.LogValuer.
 func (a AWSConfig) LogValue() slog.Value { return slog.StringValue(a.String()) }
 
+// String masks AccountKey so %v, %+v and %#v are safe.
 func (a AzureConfig) String() string {
 	return fmt.Sprintf("upload.AzureConfig{AccountName:%q AccountKey:%q Container:%q Endpoint:%q CDNHost:%q}", a.AccountName, mask(a.AccountKey), a.Container, a.Endpoint, a.CDNHost)
 }
@@ -341,6 +344,8 @@ func (a AzureConfig) GoString() string { return a.String() }
 // LogValue implements slog.LogValuer.
 func (a AzureConfig) LogValue() slog.Value { return slog.StringValue(a.String()) }
 
+// String renders the selected provider and every provider config in its masked
+// form, so no credential reaches a log through a Config.
 func (c Config) String() string {
 	return fmt.Sprintf("upload.Config{Provider:%q Aliyun:%s Tencent:%s Wechat:%s AWS:%s Azure:%s}", c.Provider.Name, c.Aliyun, c.Tencent, c.Wechat, c.AWS, c.Azure)
 }

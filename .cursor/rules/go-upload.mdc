@@ -1,12 +1,12 @@
 ---
 description: go-upload 库修改约定（对象存储统一接口，多 provider）
 globs:
-  - "go-upload/**/*"
+  - "**/*"
 ---
 
 # go-upload
 
-事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 [docs/GO_LIBS.md](../../../docs/GO_LIBS.md)。
+事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 `docs/GO_LIBS.md`。
 
 - 入口 `NewStorage(ctx, cfg)`（factory）；provider：OSS / COS（含微信配置）/ S3 / Azure；子包 osscred/coscred。
 - `Storage` 接口与 multipart/cancel 语义 = 契约 → 变更走 CHANGELOG + major；新 provider 走 minor。

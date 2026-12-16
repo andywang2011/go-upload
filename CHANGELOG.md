@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Agent-context files (`CLAUDE.md` / `AGENTS.md`, `.claude/skills/*/SKILL.md`, `.cursor/rules/*.mdc`) no longer link to monorepo files that are not published with this repository; those references are now plain text. The `.cursor/rules` glob matches this repository's own files instead of a path that only exists in the monorepo.
+- Added the missing English godoc on `COSConfig.String`, `AWSConfig.String`, `AzureConfig.String`, `Config.String`, `aliyun/osscred.ServiceError.Error` and `tencent/coscred.Config.String`, so every exported identifier in this module is documented on pkg.go.dev.
+
 ## [0.7.0] - 2026-12-15
 
 Driver modules: `aliyun/v0.4.0`, `aws/v0.2.1`, `azure/v0.2.1`, `tencent/v0.3.1` (released right after this tag, requiring go-upload v0.7.0).

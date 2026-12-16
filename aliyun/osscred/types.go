@@ -15,6 +15,7 @@ type ServiceError struct {
 	StatusCode int
 }
 
+// Error returns the STS status code, error code, message and request id.
 func (e *ServiceError) Error() string {
 	return fmt.Sprintf("osscred: sts error: StatusCode=%d, ErrorCode=%s, ErrorMessage=%s, RequestId=%s",
 		e.StatusCode, e.Code, e.Message, e.RequestID)
