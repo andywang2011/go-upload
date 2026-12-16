@@ -7,27 +7,28 @@ description: >-
   defect is found. Not for writing demo upload handlers.
 ---
 
-# go-upload 库开发
+# Working on the go-upload library
 
-事实以 [CLAUDE.md](../../../CLAUDE.md) 为单一事实源；通用规范见 `docs/GO_LIBS.md`。
+[CLAUDE.md](../../../CLAUDE.md) is the single source of truth; the general
+standard is `docs/GO_LIBS.md`.
 
 ## Hard rules
 
-- `Storage` 接口方法集与分片语义 = 调用方契约，变更 = 破坏性 → CHANGELOG + major；新增 provider 走 minor。
-- provider SDK 细节经 `backend_iface` 隔离，不外泄到公共 API。
-- 无 viper/env/Fatal/单例；HTTPS；凭证禁入日志/错误。
-- 提醒人打 tag；不碰应用侧 go.mod。
+- The `Storage` interface's method set and the multipart semantics are a contract with the caller: a change is breaking → CHANGELOG plus a major version. A new provider is a minor version.
+- Provider SDK details stay behind `backend_iface` and never leak into the public API.
+- No viper, no environment reads, no Fatal, no singletons. HTTPS only. Credentials never reach a log or an error.
+- Ask the maintainer to tag; do not touch the application side's `go.mod`.
 
-## 流程
+## Procedure
 
-1. 读 [doc.go](../../../doc.go) + `go doc .`；确定影响 provider。
-2. 实现 + 测试（fake_backend 注入：CRUD/分片/cancel/签名 URL；新 provider 加 *_test 同模式）。
-3. 同步 doc.go / example_test.go / CHANGELOG.md / README 子包列表。
-4. `go build ./... && go test ./...`。
-5. 提醒打 tag。
+1. Read [doc.go](../../../doc.go) and `go doc .`; work out which providers are affected.
+2. Implement, with tests injecting the in-memory fake backend: CRUD, multipart, cancellation, and signed URLs. A new provider gets a `*_test` in the same pattern.
+3. Keep `doc.go`, `example_test.go`, `CHANGELOG.md` and the README's subpackage list in step.
+4. Run `go build ./... && go test ./...`.
+5. Ask the maintainer to tag.
 
 ## Done checklist
 
-- [ ] 公共 API 未泄漏 provider 细节
-- [ ] fake_backend 覆盖新行为
-- [ ] CHANGELOG / example 已同步；已提醒打 tag
+- [ ] The public API leaks no provider detail
+- [ ] The fake backend covers the new behaviour
+- [ ] CHANGELOG and examples are in step, and a tag has been requested
