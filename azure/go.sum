@@ -14,8 +14,8 @@ github.com/AzureAD/microsoft-authentication-library-for-go v1.10.1 h1:0O6j18nQDo
 github.com/AzureAD/microsoft-authentication-library-for-go v1.10.1/go.mod h1:xdYAf5bjkOpsd3auA8riiJW4vneBubt9caavL7626jQ=
 github.com/andybalholm/brotli v1.2.8 h1:H9F6r7RNwzSRsx/lytpIYkbjNFMt2yNBwsJ2+0gpx78=
 github.com/andybalholm/brotli v1.2.8/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
-github.com/andywang2011/go-upload v0.7.0 h1:Szu12IlP3WzV4i3cgzGYvlzUt1rfZ9Bi4FInO7+Vn3c=
-github.com/andywang2011/go-upload v0.7.0/go.mod h1:LpdZVet3+0TORhWQgvnXzqhuD2h2/pLiZsQ757fK+/0=
+github.com/andywang2011/go-upload v0.7.1 h1:fkjKlzZtqmDO6502uDaPghtXc1OtW9gi4sQJRkJLncA=
+github.com/andywang2011/go-upload v0.7.1/go.mod h1:LpdZVet3+0TORhWQgvnXzqhuD2h2/pLiZsQ757fK+/0=
 github.com/apache/arrow-go/v18 v18.9.0 h1:o+CdPvv7G7tXRc3UCq7sAkMOEEzvPFhunnWPMtIDZeQ=
 github.com/apache/arrow-go/v18 v18.9.0/go.mod h1:QbEIuSG88lfEwkBfq1OKoZ5/aFXLObsS2awz9F5OKak=
 github.com/apache/thrift v0.25.0 h1:6LLlvoPjy8Cc/0b5TYRcTR3RZa2W0at3WQRcOkDwVGs=
